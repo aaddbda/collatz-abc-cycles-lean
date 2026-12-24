@@ -63,13 +63,13 @@ jobs:
               r"'([^']+)' (depends on axioms: \[[^\]]+\]|does not depend on any axioms)",
               ax, flags=re.S,
           )
-          assert len(blocks) == 77, f"Expected 77 axiom entries, got {len(blocks)}"
+          assert len(blocks) == 84, f"Expected 84 axiom entries, got {len(blocks)}"
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for name, rest in blocks:
               if "depends on axioms:" in rest:
                   axs = {s.strip() for s in rest.split("[", 1)[1].split("]", 1)[0].split(",")}
                   assert axs.issubset(allowed), f"Non-standard axioms for {name}: {axs}"
-          print("PASS 77/77 axiom receipt entries clean")
+          print("PASS 84/84 axiom receipt entries clean")
 
           j1 = json.loads(Path("scripts/route_a_gen3xd_verify_results.json").read_text())
           assert j1["verified"] is True and j1["odd_run_overflow_count"] == 0 and j1["cycle_overflow_count"] == 0
@@ -81,6 +81,8 @@ jobs:
           assert j3["proper_subsum_hits_total"] == 0
           print("PASS all 3 C++17 numerical audit JSON receipts")
           PY
+      - name: Run 2-adic valuation check
+        run: python3 scripts/route_a4_v2_check.py
       - name: Compile C++17 verification harnesses
         run: |
           g++ -O3 -std=c++17 -pthread scripts/route_a_gen3xd_verify.cpp -o /tmp/ci_a1

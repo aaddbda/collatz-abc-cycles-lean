@@ -83,6 +83,13 @@
 'CollatzLab.gen_mcycle_three_pow_lt_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CollatzLab.genMCycleTuple_no_two_term_subsum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CollatzLab.genMCycleTuple_x_block_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genMCycleTuple_v2_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genMCycleV2_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genMCycleV2_eq_imp_one_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genMCycleV2_injOn_of_not_both_one_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genMCycleTuple_sum_ne_zero_of_injOn_v2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genMCycleTuple_no_proper_vanishing_subsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.genOneCircuitTuple_no_proper_vanishing_subsum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CollatzLab.genMCycle_height_lb_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CollatzLab.gen_mcycle_len_bound_primitive_of_sharp_higher_abc' depends on axioms: [propext,
  Classical.choice,

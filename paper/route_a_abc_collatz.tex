@@ -52,7 +52,10 @@ the existential exceptional hypersurface $P(a)=0$, establish primitive cycle
 reduction $(d,x) \mapsto (d/g, x/g)$ with $g = \gcd(x_0, d)$ achieving exact
 tuple $\gcd = 1$ (sharpening both the $1$-circuit and $m$-cycle conditional
 bounds by a full $\log d$), and prove unconditionally for all $m \ge 1$ that
-no two entries of the $(2m+2)$-term tuple sum to zero.
+the $(2m+2)$-term tuple admits \emph{no} vanishing proper subsum of any
+cardinality ($1 \le |S| \le 2m+1$), via an exact $2$-adic valuation profile
+whose only collision is at $\{1,2\}$ (yielding all $14$ proper subsets of
+$1$-circuits as an immediate corollary).
 We also include a cumulative $3\times 10^8$-odd-sample C++17 numerical audit
 and assess the fundamental obstructions separating fixed-$m$ cycle bounds
 from unbounded-$m$ cycles and divergent orbits.
@@ -358,36 +361,53 @@ $g = \gcd(x_0, d)$. Then:
 \end{enumerate}
 \end{proposition}
 
-\begin{theorem}[Unconditional all-$m$ exclusion of vanishing $2$-term subsums]
-\label{thm:no-two-term}
+\begin{theorem}[Unconditional all-$m$ exclusion of all vanishing proper subsums]
+\label{thm:no-proper-subsum}
 For every $m \ge 1$, every odd $d \ge 1$, and every generalized $3x+d$
 $m$-cycle $(x,r,s)$, the $(2m+2)$-term tuple $a$ of
 Proposition~\ref{prop:mcycle-tuple} satisfies
 \[
-  a_u + a_v \ne 0 \qquad\text{for all } u, v \in \{0, \dots, 2m+1\}.
+  \sum_{i \in S} a_i \ne 0
+  \qquad\text{for every non-empty proper subset }
+  S \subsetneq \{0, \dots, 2m+1\}.
 \]
-In particular, both the $x_0$-block $a_0 + a_1$ and the complementary $d$-block
-$\sum_{i=2}^{2m+1} a_i$ are strictly nonzero.
+In particular:
+\begin{enumerate}
+  \item No two entries sum to zero ($a_u + a_v \ne 0$ for all $u,v$), and both
+    the $x_0$-block $a_0 + a_1$ and its complement $\sum_{i=2}^{2m+1} a_i$ are
+    nonzero (recovering \texttt{genMCycleTuple\_no\_two\_term\_subsum} and
+    \texttt{genMCycleTuple\_x\_block\_ne\_zero}).
+  \item For $m = 1$, all $14$ non-empty proper subsets of the $4$-term
+    $1$-circuit tuple $(2^{n+b}x, -3^n x, -d\cdot 3^n, d\cdot 2^n)$ have
+    strictly nonzero sum, strictly strengthening exclusion of the three
+    degree-$1$ lines $\mathcal{L}_1$.
+\end{enumerate}
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Partition indices by sign: $a_i > 0$ for $i = 0$ or $i \ge 2+m$, and $a_i < 0$
-for $i = 1$ or $2 \le i < 2+m$. Same-sign pairs cannot cancel. The four
-opposite-sign cases reduce as follows:
-\begin{itemize}
-  \item $(0,1)$: $2^L x_0 = 3^K x_0$ contradicts $3^K < 2^L$.
-  \item $(0, 2+j)$: $B_j + r_j + s_j \le L$ implies $L - B_j \ge 2$; cancelling
-    $2^{B_j}$ leaves $2^{L - B_j} x_0 = d \cdot 3^{A_j + r_j}$, impossible by
-    parity since $d$ is odd.
-  \item $(2+m+j', 1)$: $3^K x_0 = d \cdot 3^{A_{j'}} 2^{B_{j'}+r_{j'}}$ is
-    impossible by parity since $x_0$ is odd and $r_{j'} \ge 1$.
-  \item $(2+m+j', 2+j)$: cancelling $d > 0$ and applying unique
-    $\{2,3\}$-factorization yields $A_j + r_j = A_{j'}$ and
-    $B_j = B_{j'} + r_{j'}$. If $j \le j'$, then $A_{j'} \le A_j < A_j + r_j$,
-    a contradiction; if $j' < j$, then
-    $B_{j'} + r_{j'} + s_{j'} \le B_j = B_{j'} + r_{j'}$ contradicts
-    $s_{j'} \ge 1$. \qedhere
-\end{itemize}
+Because $d$, $x_0$, and every $3^k$ are odd, the exact $2$-adic valuations
+$v_2(a_i)$ are given by
+\[
+  v_2(a_0) = L,\quad v_2(a_1) = 0,\quad
+  v_2(a_{2+j}) = B_j,\quad v_2(a_{2+m+j}) = B_j + r_j
+  \quad (0 \le j < m).
+\]
+Since $r_j \ge 1$ and $s_j \ge 1$ for every $j$, we obtain the strict chain
+\[
+  0 = B_0 < B_0 + r_0 < B_1 < B_1 + r_1 < \dots
+    < B_{m-1} < B_{m-1} + r_{m-1} < L.
+\]
+Hence $v_2(a_i) = 0 \iff i \in \{1, 2\}$, and all remaining $2m$ entries have
+pairwise distinct positive valuations. On any non-empty subset $T$ on which
+$i \mapsto v_2(a_i)$ is injective, the unique minimum-valuation term
+$i^* \in T$ satisfies $2^{v_2(a_{i^*})+1} \nmid a_{i^*}$ while every other
+term is divisible by $2^{v_2(a_{i^*})+1}$, forcing $\sum_{i \in T} a_i \ne 0$.
+Finally, given any non-empty proper $S \subsetneq \{0,\dots,2m+1\}$, if
+$\{1,2\} \not\subseteq S$ we apply this directly to $T = S$; if
+$\{1,2\} \subseteq S$, then its non-empty complement
+$T = \{0,\dots,2m+1\} \setminus S$ misses both $1$ and $2$, and
+$\sum_{i \in S} a_i = -\sum_{i \in T} a_i \ne 0$ by
+Proposition~\ref{prop:mcycle-tuple}. \qedhere
 \end{proof}
 
 \begin{corollary}[Sharpened primitive height and conditional bounds]
@@ -426,9 +446,10 @@ summarize the structural boundary as we currently understand it:
     is capped by $\log(6 d x_0)$ while its height grows as $L\log 2 + \log x_0$
     (for primitive cycles). Because the dimension $2m$ is fixed, the
     exceptional locus $P(a) = 0$ is a single proper Zariski-closed
-    hypersurface. Moreover, as shown by Theorem~\ref{thm:no-two-term} and our
-    empirical audit in Section~\ref{sec:numerics}, vanishing proper subsums
-    are absent across all $172$ audited cycles with $m \le 11$.
+    hypersurface. Moreover, Theorem~\ref{thm:no-proper-subsum} establishes
+    full $S$-unit non-degeneracy (no vanishing proper subsum of any
+    cardinality $1 \le |S| \le 2m+1$) \emph{unconditionally for all} $m \ge 1$,
+    matching our empirical audit across all $172$ cycles with $m \le 11$.
   \item \textbf{Unbounded $m$ breaks the fixed-dimension barrier.}
     For a general non-trivial cycle of $T_1$, the number of valleys $m$ is
     \emph{a priori} unbounded ($2m+2 \to \infty$). Both the existential
@@ -506,9 +527,13 @@ Suite & Odd samples & Time (s) & Cycles & Ovf/Viol & Key audit result \\
     with $2m+2 \le 24$ ($68$ with $m=1$ and $104$ with $2 \le m \le 11$;
     $8$ cycles had $m > 11$), we recorded \emph{zero} vanishing proper
     subsums of any cardinality ($m{=}1$: $0$, $m \ge 2$: $0$).
+    A lightweight check (\texttt{scripts/route\_a4\_v2\_check.py}) further
+    confirmed that all $180$ cycles (up to $m=25$) satisfy the exact
+    $v_2$-valuation profile of Theorem~\ref{thm:no-proper-subsum} with
+    $0$ violations.
 \end{itemize}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Highest-quality generalized $3x+d$ $1$-circuits discovered across
 $33$ odd $d \le 99$ ($3 \nmid d$), $x \le 200{,}000$.
@@ -535,10 +560,10 @@ $d$ & $x_0$ & $n$ & $b$ & $q_3$ (3-term) & $q_4$ (4-term) \\
 
 All four modules in Table~\ref{tab:lean} compile cleanly under Lean~v4.36.0
 and Mathlib~v4.36.0 (full repository \texttt{CollatzLab} build: 7740 jobs;
-standalone Route~A subset: 7185 jobs; 0 errors, 0 warnings,
-0 \texttt{sorry}, 0 \texttt{native\_decide}). Every exported theorem passes
-\texttt{\#print axioms} depending only on subsets of
-[\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].
+standalone Route~A subset: 7185 jobs; 84 public theorems and lemmas;
+0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide}).
+Every exported theorem passes \texttt{\#print axioms} depending only on
+subsets of [\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].
 
 \begin{table}[ht]
 \centering
@@ -582,6 +607,11 @@ Module & Key Verified Theorems \\
   & \texttt{genOneCircuitTuple\_gcd\_eq\_one\_of\_coprime}, \\
   & \texttt{genMCycleTuple\_no\_two\_term\_subsum}, \\
   & \texttt{genMCycleTuple\_x\_block\_ne\_zero}, \\
+  & \texttt{genMCycleTuple\_v2\_exact},
+    \texttt{genMCycleV2\_eq\_zero\_iff}, \\
+  & \texttt{genMCycleV2\_eq\_imp\_one\_two}, \\
+  & \texttt{genMCycleTuple\_no\_proper\_vanishing\_subsum}, \\
+  & \texttt{genOneCircuitTuple\_no\_proper\_vanishing\_subsum}, \\
   & \texttt{genMCycle\_height\_lb\_primitive}, \\
   & \texttt{gen\_mcycle\_len\_bound\_primitive\_of\_sharp\_higher\_abc}, \\
   & \texttt{gen\_one\_circuit\_bound\_primitive\_of\_fourTerm\_outside\_diag\_conic12\_and\_hi} \\
@@ -594,7 +624,12 @@ Upstream Lean~4 reference interfaces are archived read-only from
 \texttt{openai/math} Family~383~\cite{OAI383} under
 \texttt{docs/references/openai\_math\_383/}. No custom axioms,
 \texttt{sorry}, or \texttt{native\_decide} are used anywhere in
-\texttt{CollatzLab}.
+\texttt{CollatzLab}. All Lean~4 sources, C++17 verification suites, and
+receipts are publicly archived at
+\url{https://github.com/aaddbda/collatz-abc-cycles-lean} (release
+\texttt{v1.1.0}), Zenodo Concept DOI
+\url{https://doi.org/10.5281/zenodo.25600861} (prior snapshot
+\texttt{v1.0.1} archived under the same concept record).
 
 \begin{thebibliography}{99}
 

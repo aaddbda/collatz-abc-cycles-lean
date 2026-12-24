@@ -30,10 +30,14 @@ This module strengthens the generalized `3x+d` cycle analysis of `GenCollatzCycl
    (`isGenMCycle_div_gcd`). When `Coprime x₀ d`, the associated `(2m+2)`-term tuple (and the
    4-term 1-circuit tuple) has exact `gcd = 1` (`genMCycleTuple_gcd_eq_one_of_coprime`,
    `genOneCircuitTuple_gcd_eq_one_of_coprime`).
-2. **Unconditional all-`m` vanishing 2-term subsum exclusion**: For every `m ≥ 1`, odd `d ≥ 1`,
-   and `IsGenMCycle d m x r s`, no two entries of `genMCycleTuple` sum to zero
-   (`genMCycleTuple_no_two_term_subsum`), and consequently both the `x₀`-block and its complement
-   have nonzero sum (`genMCycleTuple_x_block_ne_zero`).
+2. **Unconditional all-`m` vanishing subsum exclusion**:
+   - Pairwise 2-term exclusion (`genMCycleTuple_no_two_term_subsum`) and nonzero `x₀`-block
+     (`genMCycleTuple_x_block_ne_zero`);
+   - Exact 2-adic valuation profile `genMCycleV2` (`genMCycleTuple_v2_exact`), unique collision
+     at `{1, 2}` (`genMCycleV2_eq_zero_iff`, `genMCycleV2_eq_imp_one_two`), and **full-size
+     exclusion of all non-empty proper vanishing subsums** (`1 ≤ |S| ≤ 2m+1`):
+     `genMCycleTuple_no_proper_vanishing_subsum` and its `m = 1` 4-term corollary
+     `genOneCircuitTuple_no_proper_vanishing_subsum` (all 14 non-empty proper subsets).
 3. **Sharpened primitive height and conditional bounds** (eliminating the `- log d` loss):
    `genMCycle_height_lb_primitive`, `gen_mcycle_len_bound_primitive_of_sharp_higher_abc`,
    `genOneCircuit_height_lb_primitive`, and
@@ -544,6 +548,310 @@ theorem genMCycleTuple_x_block_ne_zero {d m : ℕ} {x r s : Fin m → ℕ}
   intro hrest
   apply h01
   linarith
+
+/-! ### 2b. Exact 2-Adic Valuation Profile & Full-Size Proper-Subsum Exclusion -/
+
+/-- Explicit 2-adic valuation profile of `genMCycleTuple`:
+`v₂(a₀) = L`, `v₂(a₁) = 0`, `v₂(a_{2+j}) = B_j`, `v₂(a_{2+m+j}) = B_j + r_j`. -/
+@[expose] def genMCycleV2 {m : ℕ} (r s : Fin m → ℕ) (i : Fin (2 * m + 2)) : ℕ :=
+  if _h0 : i.val = 0 then
+    mCycleLen r s
+  else if _h1 : i.val = 1 then
+    0
+  else if _h2 : i.val < 2 + m then
+    genMCycleB r s ⟨i.val - 2, by omega⟩
+  else
+    genMCycleB r s ⟨i.val - 2 - m, by omega⟩ + r ⟨i.val - 2 - m, by omega⟩
+
+private lemma dvd_and_not_dvd_succ_of_mul_odd {v oddPart : ℕ} {z : ℤ}
+    (hodd : oddPart % 2 = 1) (habs : z.natAbs = 2 ^ v * oddPart) :
+    ((2 : ℤ) ^ v ∣ z) ∧ ¬ ((2 : ℤ) ^ (v + 1) ∣ z) := by
+  have hdvdN : 2 ^ v ∣ z.natAbs := ⟨oddPart, habs⟩
+  have hnotN : ¬ (2 ^ (v + 1) ∣ z.natAbs) := by
+    rintro ⟨c, hc⟩
+    rw [habs, pow_succ] at hc
+    have hmul : 2 ^ v * oddPart = 2 ^ v * (2 * c) := by linarith
+    have hcan := Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 2 ^ v) hmul
+    omega
+  constructor
+  · exact Int.natCast_dvd.mpr (by simpa [Nat.cast_pow] using hdvdN)
+  · intro hd
+    have : 2 ^ (v + 1) ∣ z.natAbs := by
+      have hcast : (((2 ^ (v + 1) : ℕ) : ℤ)) ∣ z := by simpa [Nat.cast_pow] using hd
+      exact Int.natCast_dvd.mp hcast
+    exact hnotN this
+
+/-- Exact 2-adic divisibility for every entry of `genMCycleTuple`. -/
+theorem genMCycleTuple_v2_exact {d m : ℕ} {x r s : Fin m → ℕ}
+    (hc : IsGenMCycle d m x r s) (i : Fin (2 * m + 2)) :
+    let v := genMCycleV2 r s i
+    let a := genMCycleTuple d m hc.hm x r s
+    ((2 : ℤ) ^ v ∣ a i) ∧ ¬ ((2 : ℤ) ^ (v + 1) ∣ a i) := by
+  have hx0_odd : x ⟨0, hc.hm⟩ % 2 = 1 := by
+    simpa using hc.odd_steps ⟨0, hc.hm⟩ 0 (hc.hr ⟨0, hc.hm⟩)
+  dsimp only
+  by_cases h0 : i.val = 0
+  · simp only [genMCycleV2, genMCycleTuple, h0, ↓reduceDIte, ↓reduceIte]
+    refine dvd_and_not_dvd_succ_of_mul_odd hx0_odd ?_
+    exact Int.natAbs_natCast _
+  by_cases h1 : i.val = 1
+  · simp only [genMCycleV2, genMCycleTuple, h1, show (1 : ℕ) ≠ 0 by decide,
+      ↓reduceDIte, ↓reduceIte]
+    refine dvd_and_not_dvd_succ_of_mul_odd
+      (oddPart := 3 ^ mCycleOddSteps r * x ⟨0, hc.hm⟩) ?_ ?_
+    · rw [Nat.mul_mod, three_pow_mod2', hx0_odd]
+    · rw [Int.natAbs_neg, Int.natAbs_natCast, pow_zero, one_mul]
+  by_cases h2 : i.val < 2 + m
+  · simp only [genMCycleV2, genMCycleTuple, h0, h1, h2, ↓reduceDIte, ↓reduceIte]
+    set j : Fin m := ⟨i.val - 2, by omega⟩
+    refine dvd_and_not_dvd_succ_of_mul_odd
+      (oddPart := d * 3 ^ (genMCycleA r j + r j)) ?_ ?_
+    · rw [Nat.mul_mod, hc.hd, three_pow_mod2']
+    · rw [Int.natAbs_neg, Int.natAbs_natCast, mul_comm]
+  · simp only [genMCycleV2, genMCycleTuple, h0, h1, h2, ↓reduceDIte, ↓reduceIte]
+    set j : Fin m := ⟨i.val - 2 - m, by omega⟩
+    refine dvd_and_not_dvd_succ_of_mul_odd (oddPart := d * 3 ^ (genMCycleA r j)) ?_ ?_
+    · rw [Nat.mul_mod, hc.hd, three_pow_mod2']
+    · rw [Int.natAbs_natCast, mul_comm]
+
+private lemma genMCycleB_eq_zero_iff {m : ℕ} {r s : Fin m → ℕ}
+    (hr : ∀ j, 1 ≤ r j) (j : Fin m) :
+    genMCycleB r s j = 0 ↔ j.val = 0 := by
+  constructor
+  · intro h0
+    by_contra hne
+    have hlt : (⟨0, Nat.zero_lt_of_lt j.isLt⟩ : Fin m).val < j.val := by
+      dsimp; omega
+    have hstep := genMCycleB_step_le r s hlt
+    have hr0 := hr ⟨0, Nat.zero_lt_of_lt j.isLt⟩
+    omega
+  · intro hj0
+    have hempty : Finset.univ.filter (fun t : Fin m => t.val < j.val) = ∅ := by
+      ext t; simp [hj0]
+    rw [genMCycleB, hempty, Finset.sum_empty]
+
+/-- Exactly the indices `1` and `2` have 2-adic valuation `0`. -/
+theorem genMCycleV2_eq_zero_iff {d m : ℕ} {x r s : Fin m → ℕ}
+    (hc : IsGenMCycle d m x r s) (i : Fin (2 * m + 2)) :
+    genMCycleV2 r s i = 0 ↔ i.val = 1 ∨ i.val = 2 := by
+  have hm := hc.hm
+  unfold genMCycleV2
+  split_ifs with h0 h1 h2
+  · have hBle := genMCycleB_add_block_le r s ⟨0, hm⟩
+    have hr0 := hc.hr ⟨0, hm⟩
+    have hs0 := hc.hs ⟨0, hm⟩
+    omega
+  · simp [h1]
+  · rw [genMCycleB_eq_zero_iff hc.hr]
+    dsimp; omega
+  · have hr' := hc.hr ⟨i.val - 2 - m, by omega⟩
+    omega
+
+/-- Away from the unique collision pair `{1, 2}`, all entries of `genMCycleV2` are pairwise
+distinct. -/
+theorem genMCycleV2_eq_imp_one_two {d m : ℕ} {x r s : Fin m → ℕ}
+    (hc : IsGenMCycle d m x r s) {i j : Fin (2 * m + 2)}
+    (hij : i ≠ j) (heq : genMCycleV2 r s i = genMCycleV2 r s j) :
+    (i.val = 1 ∧ j.val = 2) ∨ (i.val = 2 ∧ j.val = 1) := by
+  have hlt_0 : ∀ k : Fin (2 * m + 2), k.val ≠ 0 → genMCycleV2 r s k < mCycleLen r s := by
+    intro k hk0
+    unfold genMCycleV2
+    simp only [hk0, ↓reduceDIte]
+    split_ifs with hk1 hk2
+    · have hBle := genMCycleB_add_block_le r s ⟨0, hc.hm⟩
+      have hr0 := hc.hr ⟨0, hc.hm⟩
+      have hs0 := hc.hs ⟨0, hc.hm⟩
+      omega
+    · set t : Fin m := ⟨k.val - 2, by omega⟩
+      have hBle := genMCycleB_add_block_le r s t
+      have hrt := hc.hr t
+      have hst := hc.hs t
+      omega
+    · set t : Fin m := ⟨k.val - 2 - m, by omega⟩
+      have hBle := genMCycleB_add_block_le r s t
+      have hst := hc.hs t
+      omega
+  have hi0 : i.val ≠ 0 := by
+    intro h0
+    have hj0 : j.val ≠ 0 := fun hj => hij (Fin.ext (by omega))
+    have hlt := hlt_0 j hj0
+    rw [show genMCycleV2 r s i = mCycleLen r s by simp [genMCycleV2, h0]] at heq
+    omega
+  have hj0 : j.val ≠ 0 := by
+    intro h0
+    have hlt := hlt_0 i hi0
+    rw [show genMCycleV2 r s j = mCycleLen r s by simp [genMCycleV2, h0]] at heq
+    omega
+  by_cases hi1 : i.val = 1
+  · have hv0 : genMCycleV2 r s j = 0 := by
+      rw [← heq]; simp [genMCycleV2, hi1]
+    rcases (genMCycleV2_eq_zero_iff hc j).mp hv0 with hj1 | hj2
+    · exact absurd (Fin.ext (by omega)) hij
+    · exact Or.inl ⟨hi1, hj2⟩
+  by_cases hj1 : j.val = 1
+  · have hv0 : genMCycleV2 r s i = 0 := by
+      rw [heq]; simp [genMCycleV2, hj1]
+    rcases (genMCycleV2_eq_zero_iff hc i).mp hv0 with hi1' | hi2
+    · exact absurd hi1' hi1
+    · exact Or.inr ⟨hi2, hj1⟩
+  exfalso
+  have hmid_ne : ∀ (a b : Fin m),
+      genMCycleB r s a ≠ genMCycleB r s b + r b := fun a b heqB => by
+    by_cases hab : a.val ≤ b.val
+    · have hle : genMCycleB r s a ≤ genMCycleB r s b := by
+        refine Finset.sum_le_sum_of_subset fun t ht => ?_
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
+        omega
+      have hrb := hc.hr b
+      omega
+    · have hstep := genMCycleB_step_le r s (by omega : b.val < a.val)
+      have hsb := hc.hs b
+      omega
+  have hB_inj : ∀ (a b : Fin m), genMCycleB r s a = genMCycleB r s b → a = b :=
+    fun a b heqB => by
+    by_contra hne
+    rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with hlt | hgt
+    · have hstep := genMCycleB_step_le r s hlt
+      have hra := hc.hr a; have hsa := hc.hs a
+      omega
+    · have hstep := genMCycleB_step_le r s hgt
+      have hrb := hc.hr b; have hsb := hc.hs b
+      omega
+  have hBr_inj : ∀ (a b : Fin m),
+      genMCycleB r s a + r a = genMCycleB r s b + r b → a = b := fun a b heqB => by
+    by_contra hne
+    rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with hlt | hgt
+    · have hstep := genMCycleB_step_le r s hlt
+      have hsa := hc.hs a; have hrb := hc.hr b
+      omega
+    · have hstep := genMCycleB_step_le r s hgt
+      have hsb := hc.hs b; have hra := hc.hr a
+      omega
+  by_cases hi2 : i.val < 2 + m <;> by_cases hj2 : j.val < 2 + m
+  · simp only [genMCycleV2, hi0, hi1, hi2, hj0, hj1, hj2, ↓reduceDIte] at heq
+    have hfin := hB_inj ⟨i.val - 2, by omega⟩ ⟨j.val - 2, by omega⟩ heq
+    have := congrArg Fin.val hfin
+    exact hij (Fin.ext (by dsimp at this; omega))
+  · simp only [genMCycleV2, hi0, hi1, hi2, hj0, hj1, hj2, ↓reduceDIte] at heq
+    exact hmid_ne ⟨i.val - 2, by omega⟩ ⟨j.val - 2 - m, by omega⟩ heq
+  · simp only [genMCycleV2, hi0, hi1, hi2, hj0, hj1, hj2, ↓reduceDIte] at heq
+    exact hmid_ne ⟨j.val - 2, by omega⟩ ⟨i.val - 2 - m, by omega⟩ heq.symm
+  · simp only [genMCycleV2, hi0, hi1, hi2, hj0, hj1, hj2, ↓reduceDIte] at heq
+    have hfin := hBr_inj ⟨i.val - 2 - m, by omega⟩ ⟨j.val - 2 - m, by omega⟩ heq
+    have := congrArg Fin.val hfin
+    exact hij (Fin.ext (by dsimp at this; omega))
+
+/-- On any subset `S` not containing both indices `1` and `2`, `genMCycleV2` is injective. -/
+theorem genMCycleV2_injOn_of_not_both_one_two {d m : ℕ} {x r s : Fin m → ℕ}
+    (hc : IsGenMCycle d m x r s) (S : Finset (Fin (2 * m + 2)))
+    (hnot : ¬ (⟨1, by have := hc.hm; omega⟩ ∈ S ∧
+        ⟨2, by have := hc.hm; omega⟩ ∈ S)) :
+    Set.InjOn (genMCycleV2 r s) (S : Set (Fin (2 * m + 2))) := by
+  have hm := hc.hm
+  intro i hi j hj heq
+  by_contra hij
+  rcases genMCycleV2_eq_imp_one_two hc hij heq with ⟨hi1, hj2⟩ | ⟨hi2, hj1⟩
+  · have h1 : (⟨1, by omega⟩ : Fin (2 * m + 2)) = i := Fin.ext hi1.symm
+    have h2 : (⟨2, by omega⟩ : Fin (2 * m + 2)) = j := Fin.ext hj2.symm
+    exact hnot ⟨h1 ▸ hi, h2 ▸ hj⟩
+  · have h1 : (⟨1, by omega⟩ : Fin (2 * m + 2)) = j := Fin.ext hj1.symm
+    have h2 : (⟨2, by omega⟩ : Fin (2 * m + 2)) = i := Fin.ext hi2.symm
+    exact hnot ⟨h1 ▸ hj, h2 ▸ hi⟩
+
+/-- Any non-empty subset on which `genMCycleV2` is injective has strictly nonzero sum. -/
+theorem genMCycleTuple_sum_ne_zero_of_injOn_v2 {d m : ℕ} {x r s : Fin m → ℕ}
+    (hc : IsGenMCycle d m x r s) (S : Finset (Fin (2 * m + 2))) (hne : S.Nonempty)
+    (hinj : Set.InjOn (genMCycleV2 r s) (S : Set (Fin (2 * m + 2)))) :
+    ∑ i ∈ S, genMCycleTuple d m hc.hm x r s i ≠ 0 := by
+  set a := genMCycleTuple d m hc.hm x r s
+  set vstar := (S.image (genMCycleV2 r s)).min' (hne.image _)
+  have hmem_img : vstar ∈ S.image (genMCycleV2 r s) := Finset.min'_mem _ _
+  rcases Finset.mem_image.mp hmem_img with ⟨istar, histar, hvstar⟩
+  intro hsum
+  have hdvd_rest : (2 : ℤ) ^ (vstar + 1) ∣ ∑ i ∈ S.erase istar, a i := by
+    refine Finset.dvd_sum fun i hi => ?_
+    have hiS : i ∈ S := Finset.mem_of_mem_erase hi
+    have hine : i ≠ istar := Finset.ne_of_mem_erase hi
+    have hv_ge : vstar ≤ genMCycleV2 r s i :=
+      Finset.min'_le _ _ (Finset.mem_image_of_mem _ hiS)
+    have hv_ne : genMCycleV2 r s i ≠ vstar := fun h =>
+      hine (hinj hiS histar (by rw [h, hvstar]))
+    have hv_succ : vstar + 1 ≤ genMCycleV2 r s i := by omega
+    have hpow : (2 : ℤ) ^ (vstar + 1) ∣ (2 : ℤ) ^ genMCycleV2 r s i :=
+      pow_dvd_pow 2 hv_succ
+    exact hpow.trans (genMCycleTuple_v2_exact hc i).1
+  have hsplit := Finset.add_sum_erase S a histar
+  have ha_eq : a istar = - ∑ i ∈ S.erase istar, a i := by linarith
+  have hdvd_star : (2 : ℤ) ^ (vstar + 1) ∣ a istar := by
+    rw [ha_eq]
+    exact dvd_neg.mpr hdvd_rest
+  rw [← hvstar] at hdvd_star
+  exact (genMCycleTuple_v2_exact hc istar).2 hdvd_star
+
+/-- **Unconditional all-`m` exclusion of all vanishing proper subsums** (`1 ≤ |S| ≤ 2m+1`):
+for every `m ≥ 1`, every odd `d ≥ 1`, and every generalized `3x+d` `m`-cycle, no non-empty
+proper subset of `genMCycleTuple` sums to zero. -/
+theorem genMCycleTuple_no_proper_vanishing_subsum {d m : ℕ} {x r s : Fin m → ℕ}
+    (hc : IsGenMCycle d m x r s)
+    (S : Finset (Fin (2 * m + 2))) (hne : S.Nonempty) (hproper : S ≠ Finset.univ) :
+    ∑ i ∈ S, genMCycleTuple d m hc.hm x r s i ≠ 0 := by
+  set a := genMCycleTuple d m hc.hm x r s
+  have hm := hc.hm
+  by_cases hboth : (⟨1, by omega⟩ : Fin (2 * m + 2)) ∈ S ∧
+      (⟨2, by omega⟩ : Fin (2 * m + 2)) ∈ S
+  · intro hsum
+    set Sc := Finset.univ \ S
+    have hSc_ne : Sc.Nonempty := by
+      by_contra hempty
+      rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at hempty
+      exact hproper (Finset.Subset.antisymm (Finset.subset_univ S) hempty)
+    have hSc_not : ¬ ((⟨1, by omega⟩ : Fin (2 * m + 2)) ∈ Sc ∧
+        (⟨2, by omega⟩ : Fin (2 * m + 2)) ∈ Sc) := by
+      rintro ⟨h1, _⟩
+      exact (Finset.mem_sdiff.mp h1).2 hboth.1
+    have hSc_sum : ∑ i ∈ Sc, a i = 0 := by
+      have hpart := Finset.sum_sdiff (Finset.subset_univ S) (f := a)
+      have htot := genMCycleTuple_sum_eq_zero hc
+      linarith
+    exact genMCycleTuple_sum_ne_zero_of_injOn_v2 hc Sc hSc_ne
+      (genMCycleV2_injOn_of_not_both_one_two hc Sc hSc_not) hSc_sum
+  · exact genMCycleTuple_sum_ne_zero_of_injOn_v2 hc S hne
+      (genMCycleV2_injOn_of_not_both_one_two hc S hboth)
+
+private lemma genMCycleTuple_one_eq_genOneCircuitTuple (d x n b : ℕ) :
+    genMCycleTuple d 1 (by decide) (fun _ => x) (fun _ => n) (fun _ => b) =
+      genOneCircuitTuple d x n b := by
+  funext i
+  fin_cases i
+  · simp [genMCycleTuple, genOneCircuitTuple, mCycleLen]
+  · simp [genMCycleTuple, genOneCircuitTuple, mCycleOddSteps]
+  · have hA : genMCycleA (fun _ : Fin 1 => n) ⟨0, by decide⟩ = 0 := by
+      simp [genMCycleA]
+    have hB : genMCycleB (fun _ : Fin 1 => n) (fun _ : Fin 1 => b) ⟨0, by decide⟩ = 0 := by
+      simp [genMCycleB]
+    change -((d * 3 ^ (genMCycleA (fun _ : Fin 1 => n) ⟨0, by decide⟩ + n) *
+      2 ^ (genMCycleB (fun _ : Fin 1 => n) (fun _ : Fin 1 => b) ⟨0, by decide⟩) : ℕ) : ℤ) =
+      -((d * 3 ^ n : ℕ) : ℤ)
+    rw [hA, hB, zero_add, pow_zero, mul_one]
+  · have hA : genMCycleA (fun _ : Fin 1 => n) ⟨0, by decide⟩ = 0 := by
+      simp [genMCycleA]
+    have hB : genMCycleB (fun _ : Fin 1 => n) (fun _ : Fin 1 => b) ⟨0, by decide⟩ = 0 := by
+      simp [genMCycleB]
+    change ((d * 3 ^ (genMCycleA (fun _ : Fin 1 => n) ⟨0, by decide⟩) *
+      2 ^ (genMCycleB (fun _ : Fin 1 => n)
+        (fun _ : Fin 1 => b) ⟨0, by decide⟩ + n) : ℕ) : ℤ) =
+      ((d * 2 ^ n : ℕ) : ℤ)
+    rw [hA, hB, zero_add, pow_zero, mul_one]
+
+/-- **Unconditional 1-circuit corollary**: all 14 non-empty proper subsets of
+`genOneCircuitTuple` have strictly nonzero sum (strictly strengthening exclusion of the 3
+degree-1 lines `fourTermDiagLocus`). -/
+theorem genOneCircuitTuple_no_proper_vanishing_subsum {d x n b : ℕ}
+    (hc : IsGenOneCircuit d x n b)
+    (S : Finset (Fin 4)) (hne : S.Nonempty) (hproper : S ≠ Finset.univ) :
+    ∑ i ∈ S, genOneCircuitTuple d x n b i ≠ 0 := by
+  have h := genMCycleTuple_no_proper_vanishing_subsum (isGenMCycle_of_oneCircuit hc) S hne hproper
+  rwa [genMCycleTuple_one_eq_genOneCircuitTuple] at h
 
 /-! ## 3. Sharpened Primitive Height and Conditional Length Bounds (Saving `log d`) -/
 

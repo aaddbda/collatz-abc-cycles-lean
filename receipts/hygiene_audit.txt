@@ -1,10 +1,10 @@
-=== Route A Hygiene & Toolchain Audit (2026-12-24, post-review R43b) ===
+=== Route A v1.1.0 Hygiene & Toolchain Audit (2026-12-24, Round 44) ===
 GenCollatzCycle.lean: lines=860, max_len=98, lines_gt_100=[], bad_code_tokens=[], public_theorems=26
 EffectiveABCCycle.lean: lines=989, max_len=100, lines_gt_100=[], bad_code_tokens=[], public_theorems=20
 FourTermExceptionCycle.lean: lines=979, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=18
-MCycleSubsumStructure.lean: lines=699, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=13
-TOTAL_ROUTE_A_LINES=3527
-TOTAL_PUBLIC_THEOREMS_AND_LEMMAS=77
+MCycleSubsumStructure.lean: lines=1007, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=20
+TOTAL_ROUTE_A_LINES=3835
+TOTAL_PUBLIC_THEOREMS_AND_LEMMAS=84
 TRANSITIVE_LEAN_FILES=27 (4 Route A + 23 deps)
 
 === Toolchain Versions ===

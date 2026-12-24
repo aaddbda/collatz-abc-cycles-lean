@@ -73,7 +73,7 @@ import CollatzLab.MCycleSubsumStructure
 #print axioms CollatzLab.gen_one_circuit_bound_of_fourTerm_diag_and_baker
 #print axioms CollatzLab.steiner_one_circuit_bound_of_fourTerm_c4_and_baker
 
--- MCycleSubsumStructure.lean (13 theorems/lemmas)
+-- MCycleSubsumStructure.lean (20 theorems/lemmas)
 #print axioms CollatzLab.genCollatzT_mul_odd
 #print axioms CollatzLab.genCollatzT_iter_mul_odd
 #print axioms CollatzLab.genMCycle_gcd_dvd_all
@@ -83,6 +83,13 @@ import CollatzLab.MCycleSubsumStructure
 #print axioms CollatzLab.gen_mcycle_three_pow_lt_two_pow
 #print axioms CollatzLab.genMCycleTuple_no_two_term_subsum
 #print axioms CollatzLab.genMCycleTuple_x_block_ne_zero
+#print axioms CollatzLab.genMCycleTuple_v2_exact
+#print axioms CollatzLab.genMCycleV2_eq_zero_iff
+#print axioms CollatzLab.genMCycleV2_eq_imp_one_two
+#print axioms CollatzLab.genMCycleV2_injOn_of_not_both_one_two
+#print axioms CollatzLab.genMCycleTuple_sum_ne_zero_of_injOn_v2
+#print axioms CollatzLab.genMCycleTuple_no_proper_vanishing_subsum
+#print axioms CollatzLab.genOneCircuitTuple_no_proper_vanishing_subsum
 #print axioms CollatzLab.genMCycle_height_lb_primitive
 #print axioms CollatzLab.gen_mcycle_len_bound_primitive_of_sharp_higher_abc
 #print axioms CollatzLab.genOneCircuit_height_lb_primitive
