@@ -10,6 +10,7 @@ authors:
     affiliation: "East China University of Science and Technology"
 version: "1.0.1"
 date-released: "2026-12-24"
+doi: "10.5281/zenodo.25600861"
 license: Apache-2.0
 repository-code: "https://github.com/aaddbda/collatz-abc-cycles-lean"
 url: "https://github.com/aaddbda/collatz-abc-cycles-lean"

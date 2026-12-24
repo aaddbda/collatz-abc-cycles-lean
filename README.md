@@ -1,11 +1,13 @@
 # Conditional Explicit Bounds for Generalized $3x+d$ Cycles via the `openai/math` Family 383 Interfaces
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25600861.svg)](https://doi.org/10.5281/zenodo.25600861)
+
 Lean 4.36.0 formalization (**zero `sorry`, zero `native_decide`, zero custom axioms**), 9-page paper PDF, and multi-threaded C++17 numerical audits (`3 × 10^8` cumulative odd samples, `0` overflows, `0` violations) reducing finiteness and explicit length bounds for generalized $3x+d$ cycles to the public Diophantine interfaces of `openai/math` Family 383.
 
 - **Paper PDF (9 pages, Tectonic 0 warnings):** [paper/route_a_abc_collatz.pdf](paper/route_a_abc_collatz.pdf)
 - **Self-contained LaTeX source & arXiv checklist:** [paper/route_a_abc_collatz.tex](paper/route_a_abc_collatz.tex) · [paper/ARXIV_CHECKLIST.md](paper/ARXIV_CHECKLIST.md)
 - **Bilingual review guide:** [REVIEW_README.md](REVIEW_README.md)
-- **Release `v1.0.0` (review bundle zip + PDF + checksums):** [`releases/tag/v1.0.0`](https://github.com/aaddbda/collatz-abc-cycles-lean/releases/tag/v1.0.0)
+- **Release `v1.0.1` (Zenodo archive, review bundle zip + PDF + checksums):** [`releases/tag/v1.0.1`](https://github.com/aaddbda/collatz-abc-cycles-lean/releases/tag/v1.0.1) · Zenodo Concept DOI: [`10.5281/zenodo.25600861`](https://doi.org/10.5281/zenodo.25600861) (`v1.0.1`: [`10.5281/zenodo.25600862`](https://doi.org/10.5281/zenodo.25600862))
 - **Author:** Wangchaohong Ke (East China University of Science and Technology, `kewangchaohong@gmail.com`)
 
 ## Academic Boundary Statement
