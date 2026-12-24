@@ -3,14 +3,16 @@ message: "If you use this Lean 4 formalization, paper, or C++17 verification sui
 title: "Conditional Explicit Bounds for Generalized 3x+d Cycles via the openai/math Family 383 Interfaces"
 type: software
 authors:
-  - family-names: Ke
-    given-names: Wangchaohong
-    affiliation: East China University of Science and Technology
-    email: kewangchaohong@gmail.com
-date-released: 2026-12-24
-version: 1.0.0
+  - family-names: "Ke"
+    given-names: "Wangchaohong"
+    email: "kewangchaohong@gmail.com"
+    alias: "canary-kwch"
+    affiliation: "East China University of Science and Technology"
+version: "1.0.1"
+date-released: "2026-12-24"
 license: Apache-2.0
 repository-code: "https://github.com/aaddbda/collatz-abc-cycles-lean"
+url: "https://github.com/aaddbda/collatz-abc-cycles-lean"
 keywords:
   - collatz
   - abc-conjecture
