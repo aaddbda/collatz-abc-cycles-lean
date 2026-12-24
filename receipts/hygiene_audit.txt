@@ -1,0 +1,14 @@
+=== Route A Hygiene & Toolchain Audit (2026-12-24, post-review R43b) ===
+GenCollatzCycle.lean: lines=860, max_len=98, lines_gt_100=[], bad_code_tokens=[], public_theorems=26
+EffectiveABCCycle.lean: lines=989, max_len=100, lines_gt_100=[], bad_code_tokens=[], public_theorems=20
+FourTermExceptionCycle.lean: lines=979, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=18
+MCycleSubsumStructure.lean: lines=699, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=13
+TOTAL_ROUTE_A_LINES=3527
+TOTAL_PUBLIC_THEOREMS_AND_LEMMAS=77
+TRANSITIVE_LEAN_FILES=27 (4 Route A + 23 deps)
+
+=== Toolchain Versions ===
+lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lake: Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+tectonic: tectonic 0.15.0

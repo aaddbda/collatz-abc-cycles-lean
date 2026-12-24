@@ -1,0 +1,681 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Conditional Explicit Bounds for Generalized $3x+d$ Cycles\\
+via the \texttt{openai/math} Family~383 Interfaces}
+\author{Wangchaohong Ke\\
+\small East China University of Science and Technology\\
+\small \texttt{kewangchaohong@gmail.com}}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize in Lean~4.36 (zero \texttt{sorry}, zero \texttt{native\_decide},
+zero custom axioms) a suite of explicit \emph{conditional reductions} from
+the public Diophantine interfaces of \texttt{openai/math} Family~383
+(\texttt{EffectiveABC}, \texttt{SharpHigherABC}, and
+\texttt{MinimalFourTermException}) to finiteness and explicit length bounds
+for cycles of the generalized compressed Collatz maps
+$T_d(n) = n/2$ ($n$ even), $(3n+d)/2$ ($n$ odd), with odd $d \ge 1$.
+For $1$-circuits, a $2$-adic $q$-reduction yields an exception-free and
+Baker-free bound from ordinary three-term effective $abc$, contrasted against
+a formalized negative control showing why na\"ive three-term $abc$ is vacuous.
+In the four-term affine model ($m=1$), we prove unconditionally that every
+generalized $3x+d$ $1$-circuit avoids both the $3$ degree-$1$ vanishing-subsum
+lines and all $12$ degree-$2$ Browkin--Brzezi\'nski/Vojta conics
+$a_k^2 = 4a_ia_j$. We also formalize a cubic rational counterexample showing
+that for every $c < 3$, the four-term radical bound outside only
+$\mathcal{L}_1 \cup \mathcal{L}_2$ is strictly false over $\mathbb{Q}$, so
+Baker-free bounds for $1 < c < 2$ explicitly avoid a residual higher-degree
+exceptional set $\mathcal{E}_{\mathrm{hi}}$, while Baker-combined bounds for
+$c > 3$ (including the Brownawell--Masser regime $c=4$) require no extra
+generic-position assumption beyond $\mathcal{L}_1$. For general $m$-cycles, we derive the exact $(2m+2)$-term
+$\{2,3\}$-unit zero-sum identity, prove generic-position finiteness outside
+the existential exceptional hypersurface $P(a)=0$, establish primitive cycle
+reduction $(d,x) \mapsto (d/g, x/g)$ with $g = \gcd(x_0, d)$ achieving exact
+tuple $\gcd = 1$ (sharpening both the $1$-circuit and $m$-cycle conditional
+bounds by a full $\log d$), and prove unconditionally for all $m \ge 1$ that
+no two entries of the $(2m+2)$-term tuple sum to zero.
+We also include a cumulative $3\times 10^8$-odd-sample C++17 numerical audit
+and assess the fundamental obstructions separating fixed-$m$ cycle bounds
+from unbounded-$m$ cycles and divergent orbits.
+
+\textbf{Academic boundary statement.} As of December~24, 2026, the Lean~4
+formalization of \texttt{openai/math} Family~383 has been independently
+compiled with zero \texttt{sorry}, but full traditional human peer review is
+still pending. Every conditional theorem in this paper takes the upstream
+statement as an explicit pure-\texttt{Prop} hypothesis parameter; we make no
+unconditional claim regarding the $abc$ conjecture or the Collatz conjecture.
+\end{abstract}
+
+\section{Introduction and Scope}
+
+For an odd positive integer $d$, define the generalized compressed Collatz map
+\[
+  T_d(n) =
+  \begin{cases}
+    n / 2 & \text{if } n \equiv 0 \pmod{2},\\
+    (3n + d) / 2 & \text{if } n \equiv 1 \pmod{2},
+  \end{cases}
+\]
+which recovers the standard compressed Collatz map $T = T_1$ at $d=1$.
+A \emph{generalized $m$-cycle} consists of $m \ge 1$ local minima
+$x_0, \dots, x_{m-1} \ge 1$ and positive run lengths $r_i, s_i \ge 1$ such that
+each block performs $r_i$ odd steps followed by $s_i$ even steps returning to
+$x_{(i+1)\bmod m}$. We set $K = \sum_{i=0}^{m-1} r_i$ and
+$L = \sum_{i=0}^{m-1} (r_i + s_i)$.
+A \emph{generalized $1$-circuit} is the case $m=1$, written $(x,n,b)$ with
+$K=n$ and $L=n+b$, generalizing Steiner's $1$-circuits~\cite{Steiner1977}
+and the $m$-cycle framework of Eliahou~\cite{Eliahou1993} and
+Simons--de~Weger~\cite{SimonsDeWeger2005}.
+
+Classical unconditional eliminations of small cycles combine Farey-type
+bounds with lower bounds for linear forms in logarithms of $2$ and $3$ due
+to Baker~\cite{Baker1966}, Rhin~\cite{Rhin1987}, and
+Laurent--Mignotte--Nesterenko~\cite{LMN1995}. In particular,
+Brox~\cite{Brox2000} proved unconditionally via Baker's method that for each
+fixed $m \ge 1$ there are only finitely many $m$-cycles of $3x+1$, and
+Hercher~\cite{Hercher2023} eliminated all nontrivial $m$-cycles of $3x+1$
+with $m \le 91$. Our contribution is complementary: we develop
+\emph{Baker-free} conditional reductions via the $abc$/Vojta interfaces of
+\texttt{openai/math} Family~383, extend them uniformly to generalized odd
+$3x+d$ maps, and verify the entire reduction chain in Lean~4. In detail,
+the December~2026 release of \texttt{openai/math} Family~383~\cite{OAI383}
+gives Lean~4 comparator statements for
+\texttt{EffectiveABC.lean}, \texttt{SharpHigherABC.lean},
+\texttt{MinimalFourTermException.lean}, and \texttt{EffectiveVojta.lean},
+building on the classical
+$S$-unit and Vojta tradition~\cite{Voloch1985,BrownawellMasser1986,
+Vojta1987,BrowkinBrzezinski1994}. Rather than asserting any Family~383 theorem
+as an axiom, our Lean~4 library \texttt{CollatzLab} encodes them verbatim as
+pure-\texttt{Prop} parameters and verifies via \texttt{\#print axioms} that
+every exported theorem depends solely on subsets of
+[\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].
+
+\paragraph{What this approach does \emph{not} cover.}
+\begin{enumerate}
+  \item For $m \ge 2$, \texttt{sharp\_higher\_abc} asserts existence of a
+    nonzero homogeneous polynomial $P$ and constant $C$ (\emph{not} explicit
+    closed forms), and \texttt{EffectiveVojta.lean} gives partial-recursive
+    computability from finite scheme encodings rather than elementary bounds on
+    degenerate vanishing-subsum strata.
+  \item The four-level exponential tower \texttt{oaiCutoff} $\delta$ in
+    \texttt{EffectiveABC.lean} is astronomically large and not exhaustively
+    searchable; we therefore parameterize all three-term theorems by arbitrary
+    $(K,\delta)$ and instantiate $K = \texttt{oaiCutoff}(1)$ only symbolically.
+  \item These methods do not directly address divergent orbits or natural
+    density statements for $T_1$ (cf.~Tao~\cite{Tao2019}).
+\end{enumerate}
+
+\section{Algebraic Identities for Generalized \texorpdfstring{$3x+d$}{3x+d} Cycles}
+
+\begin{lemma}[Generalized $1$-circuit and $2$-adic $q$-reduction]
+\label{lem:one-circuit}
+Let $(x,n,b)$ be a generalized $3x+d$ $1$-circuit with odd $d \ge 1$. Then:
+\begin{enumerate}
+  \item $3^n < 2^{n+b}$, $2^n \le 3^n$, and
+    $(2^{n+b} - 3^n)x = d(3^n - 2^n)$.
+  \item There exists $q \ge 1$ with $x + d = 2^n q$ such that
+    \[
+      (2^{n+b} - 3^n)q = d(2^b - 1).
+    \]
+  \item $2^{n+b} < (1+d)3^n$, $2^{5b} < (1+d)^5 2^{3n}$, and $x < d \cdot 3^n$.
+  \item The four nonzero integers
+    $(a_0, a_1, a_2, a_3) = (2^{n+b}x, -3^n x, -d\cdot 3^n, d\cdot 2^n)$
+    satisfy $a_0 + a_1 + a_2 + a_3 = 0$ and
+    $a_0 + a_1 \ne 0$, $a_0 + a_2 \ne 0$, $a_0 + a_3 \ne 0$.
+\end{enumerate}
+\end{lemma}
+
+The key mechanism in~(2) is that cancelling $2^n$ eliminates \emph{both} $x$
+and $3^n$ from the right-hand side, forcing
+$\Delta = 2^{n+b} - 3^n \le d \cdot 2^b$.
+In contrast, applying three-term $abc$ na\"ively to $3^n x_0 + D = 2^L x_0$
+is formally vacuous whenever $D$ and $x_0$ are squarefree with
+$\gcd(x_0,6) = \gcd(D,6x_0) = 1$ and $2^L \le 6D$
+(\texttt{naive\_three\_term\_abc\_vacuous}), because
+$\operatorname{rad}((3^n x_0) D (2^L x_0)) \ge 6 D x_0 \ge 2^L x_0$.
+
+\begin{proposition}[$(2m+2)$-term $\{2,3\}$-unit identity for $m$-cycles]
+\label{prop:mcycle-tuple}
+Let $(x,r,s)$ be a generalized $3x+d$ $m$-cycle with $K = \sum_i r_i$ and
+$L = \sum_i (r_i + s_i)$. Define
+\[
+  A_j = \sum_{t > j} r_t, \qquad B_j = \sum_{t < j} (r_t + s_t),
+\]
+and the $(2m+2)$-tuple $a \in (\mathbb{Z}\setminus\{0\})^{2m+2}$ by
+\[
+  a_0 = 2^L x_0,\quad a_1 = -3^K x_0,\quad
+  a_{2+j} = -d\cdot 3^{A_j+r_j} 2^{B_j},\quad
+  a_{2+m+j} = d\cdot 3^{A_j} 2^{B_j+r_j}.
+\]
+Then $\sum_{i=0}^{2m+1} a_i = 0$, $\gcd_i(|a_i|) \mid d$, and every prime
+dividing any $|a_i|$ divides $6 d x_0$.
+Moreover, if $1 \le x_{\min} \le x_i$ for all $i$, then
+\[
+  L\log 2 - K\log 3 < \frac{md}{x_{\min}},
+  \qquad x_{\min} < md \cdot 2^L,
+\]
+and under a Baker-type bound $C_B / K^D \le L\log 2 - K\log 3$ ($K \ge 2$),
+$x_{\min} < md K^D / C_B$.
+\end{proposition}
+
+\section{Track 1a: Exception-Free Bounds from Three-Term Effective \texorpdfstring{$abc$}{abc}}
+
+\begin{theorem}[Three-term effective $abc$ bound for $1$-circuits]
+\label{thm:track1a}
+Suppose $c \le K \operatorname{rad}(abc)^{1+\delta}$ holds for all coprime
+positive triples with $a+b=c$, where $K > 0$ and $0 < \delta < 5/3$.
+Applying this to $3^n + \Delta = 2^{n+b}$ with $\Delta = 2^{n+b} - 3^n$ gives,
+for every generalized $3x+d$ $1$-circuit $(x,n,b)$,
+\[
+  2^{(5 - 3\delta)n} < K^5 (6d)^{5(1+\delta)} (1+d)^{5\delta}.
+\]
+In particular, for $\delta = 1$ (and hence symbolically for
+$K = \texttt{oaiCutoff}(1)$ from~\cite{OAI383}),
+\[
+  n < \frac{5\log K + 10\log(6d) + 5\log(1+d)}{2\log 2},\quad
+  b < \frac{3n + 5\log(1+d)/\log 2}{5},\quad
+  x < d \cdot 3^n.
+\]
+For standard $3x+1$ Steiner $1$-circuits ($d=1$), this simplifies to
+$a < (5\log K + 10\log 6 + 5\log 2)/(2\log 2)$, $b < (3a+5)/5$, and $x < 3^a$.
+\end{theorem}
+
+\section{Track 1b: Four-Term Exceptional Locus Exclusion}
+
+Under the projective embedding
+$u = (a_1/a_0, a_2/a_0) \in \mathbb{Q}^2$ with
+$\operatorname{coords}(u) = (1, u_0, u_1, -1 - u_0 - u_1)$,
+both the logarithmic projective height \texttt{oaiTupleHeight} and the
+logarithmic radical \texttt{oaiRadical} are invariant under nonzero scalar
+multiplication over any number field $E$
+(\texttt{oaiTupleHeight\_smul}, \texttt{oaiRadical\_smul}).
+
+Let $\mathcal{L}_1 = \{u : 1+u_0 = 0 \lor 1+u_1 = 0 \lor u_0+u_1 = 0\}$
+denote the union of the $3$ degree-$1$ vanishing-subsum lines, and let
+\[
+  \mathcal{L}_2 = \bigl\{u : \exists\, k,i,j \in \operatorname{Fin} 4
+  \text{ pairwise distinct},\;
+  \operatorname{coords}(u)_k^2 =
+    4\,\operatorname{coords}(u)_i\operatorname{coords}(u)_j\bigr\}
+\]
+denote the union of all $12$ degree-$2$ Browkin--Brzezi\'nski/Vojta
+conics~\cite{BrowkinBrzezinski1994,Vojta1987}
+(which enter the minimal four-term exceptional locus for $1 < c \le 2$
+in~\cite{OAI383}).
+
+\begin{theorem}[Unconditional degree-$1$ and degree-$2$ exclusions]
+\label{thm:diag-conic12}
+For every generalized $3x+d$ $1$-circuit $(x,n,b)$ with odd $d \ge 1$, its
+affine image $u = \bigl(-3^n / 2^{n+b},\; -d\cdot 3^n / (2^{n+b}x)\bigr)$
+satisfies
+\[
+  u \notin \mathcal{L}_1 \qquad\text{and}\qquad u \notin \mathcal{L}_2.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Exclusion of $\mathcal{L}_1$ follows directly from
+Lemma~\ref{lem:one-circuit}(4).
+For $\mathcal{L}_2$, clearing $a_0^2$ yields $a_k^2 = 4a_ia_j$.
+Because $a_0, a_3 > 0$ and $a_1, a_2 < 0$, sign positivity restricts $\{i,j\}$
+to $\{0,3\}$ or $\{1,2\}$, leaving four cases:
+\begin{itemize}
+  \item $k \in \{1,2\}$, $\{i,j\}=\{0,3\}$: LHS is odd ($d, x, 3^n$ odd) while
+    RHS is even.
+  \item $k = 0$, $\{i,j\}=\{1,2\}$: $2^{2n+2b}x^2 = 4\cdot 3^{2n}dx$; since
+    $2n+2b \ge 4$, dividing by $4$ makes LHS even and RHS odd.
+  \item $k = 3$, $\{i,j\}=\{1,2\}$: $2^{2n}d^2 = 4\cdot 3^{2n}dx$. For $n \ge 2$,
+    dividing by $4$ gives a parity contradiction. For $n=1$, cancelling $4d$
+    yields $d = 9x$, and substituting into $(2^{1+b}-3)x = d$ gives
+    $2^{1+b} = 12$, impossible. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Formalized cubic obstruction for $c < 3$]
+\label{prop:cubic-obstruction}
+For every real $c < 3$, the bound \texttt{FourTermEstimate} $c$ on
+$(\mathcal{L}_1 \cup \mathcal{L}_2)^c$ is strictly false over $\mathbb{Q}$.
+Indeed, the cubic rational family
+\[
+  a(k) = \bigl(1,\; (2^k - 1)^3,\; -2^{3k},\; 3\cdot 2^k(2^k - 1)\bigr)
+  \qquad (k \ge 4)
+\]
+lies on $1 + (t-1)^3 - t^3 + 3t(t-1) = 0$ with $t = 2^k \ge 16$, avoids both
+$\mathcal{L}_1$ and $\mathcal{L}_2$, has $\gcd = 1$, height
+$h(a(k)) \ge 3k\log 2$, and radical
+$\operatorname{rad}(a(k)) \le \log 6 + k\log 2$, forcing
+$h(a(k)) - c\,\operatorname{rad}(a(k)) \ge (3-c)k\log 2 - c\log 6 \to +\infty$.
+\end{proposition}
+
+\begin{theorem}[Conditional four-term bounds for $1$-circuits]
+\label{thm:fourterm-bounds}
+\mbox{}
+\begin{enumerate}
+  \item \textbf{Baker-free ($1 < c < 2$, outside $\mathcal{E}_{\mathrm{hi}}$):}
+    Let $\mathcal{E}_{\mathrm{hi}} \subseteq \mathbb{Q}^2$ be any residual
+    higher-degree exceptional set. If \texttt{FourTermEstimate} holds for $c$
+    on $(\mathcal{L}_1 \cup \mathcal{L}_2 \cup \mathcal{E}_{\mathrm{hi}})^c$
+    with constant $C$, then for every odd $d \ge 1$ and every generalized
+    $3x+d$ $1$-circuit $(x,n,b)$ with $u \notin \mathcal{E}_{\mathrm{hi}}$,
+    \[
+      n + b < \frac{2c\log d + c\log 6 + C}{(2 - c)\log 2}.
+    \]
+  \item \textbf{Baker-combined (all $c > 1$, e.g.\ $c = 4$):} If
+    \texttt{FourTermEstimate} holds for $c$ on $\mathcal{L}_1^c$ with constant
+    $C$ and $C_B / K^D \le L\log 2 - K\log 3$ holds for $K \ge 2$, then for
+    every odd $d \ge 1$ and every $1$-circuit with $n \ge 2$,
+    \[
+      (n+b)\log 2 < (c-1)D\log n + (c-1)\log\!\Bigl(\frac{d}{C_B}\Bigr)
+      + c\log(6d) + \log d + C.
+    \]
+    For $d=1$ and $c=4$ (the Brownawell--Masser
+    regime~\cite{BrownawellMasser1986}, where no higher-degree curves remain
+    outside $\mathcal{L}_1$),
+    $(a+b)\log 2 < 3D\log a + 3\log(1/C_B) + 4\log 6 + C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Unformalized interface seams]
+\label{rem:seams}
+Two external implications are taken as interface specialization / classical
+literature premises rather than proved inside the Lean~4 kernel:
+(a) specialization from upstream
+\texttt{OAI.NumberTheory.Vojta.Unbounded.Four.Estimate} (stated over
+$\overline{\mathbb{Q}}$) to our pure-\texttt{Prop} predicate
+\texttt{FourTermEstimate} over $\mathbb{Q}^2$; and
+(b) the classical Brownawell--Masser theorem~\cite{BrownawellMasser1986}
+identifying the exceptional locus for $c > 3$ (in particular $c = 4$) with
+$\mathcal{L}_1$, making Theorem~\ref{thm:fourterm-bounds}(2) free of any
+extra generic-position assumption.
+\end{remark}
+
+\section{Track 2: Generic-Position Bounds for Fixed \texorpdfstring{$m$}{m}-Cycles}
+
+\begin{theorem}[Generic-position finiteness via higher $abc$]
+\label{thm:track2}
+Assume \texttt{SharpHigherABCHyp} from
+\texttt{openai/math} Family~383~\cite{OAI383}. For every $m \ge 1$ and
+$d \ge 1$, there exist a nonzero homogeneous polynomial
+$P \in \mathbb{Q}[X_0,\dots,X_{2m}]$ and a real bound $L_{\max}$ such that
+every generalized $3x+d$ $m$-cycle $(x,r,s)$ with $x_0 = \min_i x_i$ and
+$P(a_0,\dots,a_{2m}) \ne 0$ satisfies $L < L_{\max}$.
+In particular, specializing to $F = E = \mathbb{Q}$ gives
+\texttt{oaiCharge $\mathbb{Q}$ $\mathbb{Q} = 0$} and
+\texttt{oaiCost $u$ $\mathbb{Q} = 1$}. For any $0 < \varepsilon < 1$
+and explicit constant $C$,
+\[
+  L < \frac{\varepsilon\log(md) + (1+\varepsilon)\log(6d) + \log d + C}
+           {(1-\varepsilon)\log 2}
+\]
+(Baker-free), or for arbitrary $\varepsilon > 0$ under Baker's bound,
+\[
+  L\log 2 < \varepsilon D\log L + \varepsilon\log\!\Bigl(\frac{md}{C_B}\Bigr)
+           + (1+\varepsilon)\log(6d) + \log d + C.
+\]
+\end{theorem}
+
+\section{Primitive Reduction and All-\texorpdfstring{$m$}{m} Vanishing-Subsum Structure}
+\label{sec:primitive-subsum}
+
+Every non-primitive generalized $3x+d$ $m$-cycle scales down canonically to a
+primitive one, eliminating the $\log d$ loss from the height lower bound, and
+every $(2m+2)$-term cycle tuple avoids all vanishing $2$-term subsums
+unconditionally for all $m \ge 1$.
+
+\begin{proposition}[Primitive $m$-cycle reduction and exact $\gcd = 1$]
+\label{prop:primitive-red}
+Let $(x,r,s)$ be a generalized $3x+d$ $m$-cycle with odd $d \ge 1$, and set
+$g = \gcd(x_0, d)$. Then:
+\begin{enumerate}
+  \item For any odd $g', d'$ and any $k, n' \ge 0$,
+    $T_{g'd'}^{[k]}(g'n') = g' T_{d'}^{[k]}(n')$.
+  \item $g$ is odd and divides every valley $x_i$ ($0 \le i < m$).
+  \item Dividing $(d, x)$ by $g$ yields a generalized $(3x + d/g)$ $m$-cycle
+    $(x/g, r, s)$ with identical run lengths $(r, s)$ and
+    $\gcd(x_0/g, d/g) = 1$.
+  \item Whenever $\gcd(x_0, d) = 1$, the associated $(2m+2)$-term tuple $a$
+    (and, for $m=1$, the $4$-term tuple) satisfies
+    $\gcd_i(|a_i|) = 1$ exactly.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Unconditional all-$m$ exclusion of vanishing $2$-term subsums]
+\label{thm:no-two-term}
+For every $m \ge 1$, every odd $d \ge 1$, and every generalized $3x+d$
+$m$-cycle $(x,r,s)$, the $(2m+2)$-term tuple $a$ of
+Proposition~\ref{prop:mcycle-tuple} satisfies
+\[
+  a_u + a_v \ne 0 \qquad\text{for all } u, v \in \{0, \dots, 2m+1\}.
+\]
+In particular, both the $x_0$-block $a_0 + a_1$ and the complementary $d$-block
+$\sum_{i=2}^{2m+1} a_i$ are strictly nonzero.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Partition indices by sign: $a_i > 0$ for $i = 0$ or $i \ge 2+m$, and $a_i < 0$
+for $i = 1$ or $2 \le i < 2+m$. Same-sign pairs cannot cancel. The four
+opposite-sign cases reduce as follows:
+\begin{itemize}
+  \item $(0,1)$: $2^L x_0 = 3^K x_0$ contradicts $3^K < 2^L$.
+  \item $(0, 2+j)$: $B_j + r_j + s_j \le L$ implies $L - B_j \ge 2$; cancelling
+    $2^{B_j}$ leaves $2^{L - B_j} x_0 = d \cdot 3^{A_j + r_j}$, impossible by
+    parity since $d$ is odd.
+  \item $(2+m+j', 1)$: $3^K x_0 = d \cdot 3^{A_{j'}} 2^{B_{j'}+r_{j'}}$ is
+    impossible by parity since $x_0$ is odd and $r_{j'} \ge 1$.
+  \item $(2+m+j', 2+j)$: cancelling $d > 0$ and applying unique
+    $\{2,3\}$-factorization yields $A_j + r_j = A_{j'}$ and
+    $B_j = B_{j'} + r_{j'}$. If $j \le j'$, then $A_{j'} \le A_j < A_j + r_j$,
+    a contradiction; if $j' < j$, then
+    $B_{j'} + r_{j'} + s_{j'} \le B_j = B_{j'} + r_{j'}$ contradicts
+    $s_{j'} \ge 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[Sharpened primitive height and conditional bounds]
+\label{cor:primitive-bounds}
+Assume $\gcd(x_0, d) = 1$. Then the projective height lower bound improves by
+$\log d$ to $L\log 2 + \log x_0 \le h(a)$. Consequently:
+\begin{enumerate}
+  \item Under \texttt{SharpHigherABCAt} $(2m+1, \varepsilon, P, C)$ with
+    $0 < \varepsilon < 1$ and $P(a) \ne 0$ (Baker-free),
+    \[
+      L < \frac{\varepsilon\log(md) + (1+\varepsilon)\log(6d) + C}
+               {(1-\varepsilon)\log 2}.
+    \]
+  \item For primitive $1$-circuits under \texttt{FourTermEstimate} $c$ on
+    $(\mathcal{L}_1 \cup \mathcal{L}_2 \cup \mathcal{E}_{\mathrm{hi}})^c$
+    with $1 < c < 2$ and $u \notin \mathcal{E}_{\mathrm{hi}}$ (Baker-free),
+    \[
+      n + b < \frac{(2c - 1)\log d + c\log 6 + C}{(2 - c)\log 2}.
+    \]
+\end{enumerate}
+\end{corollary}
+
+\section{Stage~3 Outlook: Polynomial-Coordinate Mechanisms and Obstructions}
+\label{sec:stage3-outlook}
+
+A natural question is whether the internal mechanisms of \texttt{openai/math}
+Family~383~\cite{OAI383}---specifically its Witt-vector / polynomial-coordinate
+encodings and tensor-radical ramification bounds---can be adapted directly to
+Collatz dynamics without passing through an external $abc$ hypothesis. We
+summarize the structural boundary as we currently understand it:
+
+\begin{itemize}
+  \item \textbf{Fixed-$m$ cycles fit finite-dimensional Vojta geometry.}
+    Any generalized $3x+d$ $m$-cycle encodes into a single $\{2,3\}$-unit
+    zero-sum point in $\mathbb{P}^{2m}(\mathbb{Q})$ whose logarithmic radical
+    is capped by $\log(6 d x_0)$ while its height grows as $L\log 2 + \log x_0$
+    (for primitive cycles). Because the dimension $2m$ is fixed, the
+    exceptional locus $P(a) = 0$ is a single proper Zariski-closed
+    hypersurface. Moreover, as shown by Theorem~\ref{thm:no-two-term} and our
+    empirical audit in Section~\ref{sec:numerics}, vanishing proper subsums
+    are absent across all $172$ audited cycles with $m \le 11$.
+  \item \textbf{Unbounded $m$ breaks the fixed-dimension barrier.}
+    For a general non-trivial cycle of $T_1$, the number of valleys $m$ is
+    \emph{a priori} unbounded ($2m+2 \to \infty$). Both the existential
+    exceptional polynomial $P$ and the additive constant $C$ in
+    \texttt{SharpHigherABC} depend arbitrarily on $m$, and the radical
+    inequality loses uniformity as the ambient dimension grows. Bounding
+    $m$ itself (or proving a uniform bound across all $m$ in terms of the
+    average step ratio $L/K$) requires a mechanism sensitive to the
+    \emph{iterated} $2$-adic/$3$-adic recurrence linking adjacent blocks rather
+    than treating $a_2, \dots, a_{2m+1}$ as independent $\{2,3\}$-units.
+  \item \textbf{Divergent orbits and density remain outside $S$-unit geometry.}
+    A divergent orbit produces no finite closing identity $\sum a_i = 0$;
+    instead, it yields an infinite sequence of non-vanishing linear forms
+    $2^L x_0 - 3^K x_k$ with unbounded $x_k$. Thus Family~383's Diophantine
+    machinery complements, rather than replaces, ergodic and $3$-adic
+    mixing approaches such as Tao's almost-all theorem~\cite{Tao2019}.
+  \item \textbf{Higher-degree curves in the four-term plane ($m=1$).}
+    For $1 < c \le 2$, the four-term interface
+    \texttt{MinimalFourTermException} leaves finitely many
+    higher-degree curves beyond $\mathcal{L}_1 \cup \mathcal{L}_2$. Ruling
+    them out on $1$-circuit tuples requires verifiable algebraic certificates
+    (analogous to our parity and $2^{1+b} \ne 12$ exclusions for
+    $\mathcal{L}_2$), which remains a concrete follow-up target.
+\end{itemize}
+
+\section{Numerical Validation (\texorpdfstring{$3\times 10^8$}{3e8} Cumulative Odd Samples)}
+\label{sec:numerics}
+
+Three multi-threaded C++17 harnesses using 128-bit arithmetic
+(\texttt{\_\_uint128\_t} / \texttt{\_\_int128}) and explicit overflow guards
+were executed on $24$ threads prior to formalization (Table~\ref{tab:suites}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Summary of Round~41--43 C++17 numerical verification suites
+(24 threads, 128-bit arithmetic, $0$ overflows and $0$ violations throughout).}
+\label{tab:suites}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Suite & Odd samples & Time (s) & Cycles & Ovf/Viol & Key audit result \\
+\midrule
+\texttt{route\_a} (R41)  & $10^8$ & 12.84 & 31  & 0 / 0 &
+  $3x+5$: $\{1,5,19,23\}$ ok \\
+\texttt{route\_a2} (R42) & $10^8$ & 23.30 & 180 & 0 / 0 &
+  $\mathcal{L}_1{=}\mathcal{L}_2{=}0$, err${=}0.0$ \\
+\texttt{route\_a3} (R43) & $10^8$ & 23.84 & 180 & 0 / 0 &
+  89 prim / 91 imprim, 0 hits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Round~41} (\texttt{scripts/route\_a\_gen3xd\_verify.cpp}):
+    scanned $10^8$ odd integers and enumerated odd $x \le 500{,}000$ for
+    $d \in \{1,5,7,11,13,17,19,23\}$; recovered $31$ distinct cycles with
+    $0$ overflows and $0$ violations.
+  \item \textbf{Round~42} (\texttt{scripts/route\_a2\_four\_term\_verify.cpp}):
+    scanned $10^8$ odd-run $4$-term tuples and surveyed all $33$ odd
+    $d \le 99$ with $3 \nmid d$ up to $x \le 200{,}000$; found $180$ distinct
+    cycles including $68$ $1$-circuits, with $0$ hits on $\mathcal{L}_1$,
+    $0$ hits on $\mathcal{L}_2$, maximum projective-invariance error
+    $0.000000$, $\max q_3 = 1.272790$, and $\max q_4 = 1.122414$
+    (Table~\ref{tab:topq}).
+  \item \textbf{Round~43}
+    (\texttt{scripts/\allowbreak route\_a3\_mcycle\_subsum\_verify.cpp}):
+    verified $4$-step odd scaling invariance ($g=3$, plus $8{,}320{,}283$
+    nontrivial $\gcd(x,d) > 1$ reductions) across $10^8$ odd integers.
+    On all $180$ discovered cycles ($89$ primitive, $91$ imprimitive;
+    $\max m = 25$), verified $0$ valley-$\gcd$ violations, $0$ primitive
+    tuple-$\gcd$ violations (exact $\gcd = 1$ on every reduced tuple),
+    $0$ block-equation or tuple-sum violations, $0$ sharpened height-bound
+    violations, and $0$ vanishing $2$-term subsums.
+    Using exact 128-bit meet-in-the-middle search across all $172$ cycles
+    with $2m+2 \le 24$ ($68$ with $m=1$ and $104$ with $2 \le m \le 11$;
+    $8$ cycles had $m > 11$), we recorded \emph{zero} vanishing proper
+    subsums of any cardinality ($m{=}1$: $0$, $m \ge 2$: $0$).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Highest-quality generalized $3x+d$ $1$-circuits discovered across
+$33$ odd $d \le 99$ ($3 \nmid d$), $x \le 200{,}000$.
+Scaling $(d, x_0) \mapsto (kd, kx_0)$ preserves both $q_3$ and $q_4$.}
+\label{tab:topq}
+\begin{tabular}{rrrrrr}
+\toprule
+$d$ & $x_0$ & $n$ & $b$ & $q_3$ (3-term) & $q_4$ (4-term) \\
+\midrule
+13 & 211  & 5 & 3 & 1.272790 & 1.122414 \\
+65 & 1055 & 5 & 3 & 1.272790 & 1.122414 \\
+91 & 1477 & 5 & 3 & 1.272790 & 1.122414 \\
+35 & 13   & 4 & 4 & 1.037042 & 1.025034 \\
+5  & 19   & 3 & 2 & 1.018975 & 1.010171 \\
+59 & 133  & 6 & 4 & 0.926824 & 1.098718 \\
+47 & 65   & 4 & 3 & 0.859998 & 0.919534 \\
+1  & 1    & 1 & 1 & 0.773706 & 0.773706 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean 4 Formalization Cross-Reference}
+\label{sec:lean}
+
+All four modules in Table~\ref{tab:lean} compile cleanly under Lean~v4.36.0
+and Mathlib~v4.36.0 (full repository \texttt{CollatzLab} build: 7740 jobs;
+standalone Route~A subset: 7185 jobs; 0 errors, 0 warnings,
+0 \texttt{sorry}, 0 \texttt{native\_decide}). Every exported theorem passes
+\texttt{\#print axioms} depending only on subsets of
+[\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Lean~4 modules in \texttt{CollatzLab/} (Lean v4.36.0, Mathlib v4.36.0).}
+\label{tab:lean}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Module & Key Verified Theorems \\
+\midrule
+\texttt{GenCollatzCycle.lean} &
+  \texttt{gen\_one\_circuit\_q\_eq},
+  \texttt{gen\_one\_circuit\_five\_b\_bound}, \\
+  & \texttt{gen\_one\_circuit\_four\_term\_nondegenerate}, \\
+  & \texttt{genMCycleTuple\_sum\_eq\_zero},
+    \texttt{genMCycleTuple\_gcd\_dvd}, \\
+  & \texttt{gen\_mcycle\_min\_lt\_two\_pow},
+    \texttt{gen\_mcycle\_min\_lt\_baker\_poly} \\
+\texttt{EffectiveABCCycle.lean} &
+  \texttt{oaiCharge\_rat\_rat}, \texttt{oaiCost\_rat}, \\
+  & \texttt{oaiTupleHeight\_int\_ge}, \texttt{oaiRadical\_int\_le\_log\_rad}, \\
+  & \texttt{gen\_one\_circuit\_explicit\_bounds\_of\_abc\_one}, \\
+  & \texttt{steiner\_one\_circuit\_bounds\_of\_oai\_effective\_abc}, \\
+  & \texttt{naive\_three\_term\_abc\_vacuous}, \\
+  & \texttt{gen\_mcycle\_len\_bound\_of\_sharp\_higher\_abc}, \\
+  & \texttt{collatz\_mcycle\_generic\_bounded\_of\_oai\_sharp\_higher\_abc} \\
+\texttt{FourTermExceptionCycle.lean} &
+  \texttt{oaiRadical\_nonneg}, \texttt{oaiRadical\_smul},
+  \texttt{oaiTupleHeight\_smul}, \\
+  & \texttt{genOneCircuit\_not\_mem\_diagLocus}, \\
+  & \texttt{genOneCircuitTuple\_no\_conic12}, \\
+  & \texttt{genOneCircuit\_not\_mem\_conic12Locus}, \\
+  & \texttt{fourTermEstimate\_outside\_diag\_conic12\_false\_of\_lt\_three}, \\
+  & \texttt{gen\_one\_circuit\_bound\_of\_fourTerm\_outside\_diag\_conic12\_and\_hi}, \\
+  & \texttt{gen\_one\_circuit\_bound\_of\_fourTerm\_diag\_and\_baker}, \\
+  & \texttt{steiner\_one\_circuit\_bound\_of\_fourTerm\_c4\_and\_baker} \\
+\texttt{MCycleSubsumStructure.lean} &
+  \texttt{genCollatzT\_mul\_odd}, \texttt{genCollatzT\_iter\_mul\_odd}, \\
+  & \texttt{genMCycle\_gcd\_dvd\_all}, \texttt{isGenMCycle\_div\_gcd}, \\
+  & \texttt{genMCycleTuple\_gcd\_eq\_one\_of\_coprime}, \\
+  & \texttt{genOneCircuitTuple\_gcd\_eq\_one\_of\_coprime}, \\
+  & \texttt{genMCycleTuple\_no\_two\_term\_subsum}, \\
+  & \texttt{genMCycleTuple\_x\_block\_ne\_zero}, \\
+  & \texttt{genMCycle\_height\_lb\_primitive}, \\
+  & \texttt{gen\_mcycle\_len\_bound\_primitive\_of\_sharp\_higher\_abc}, \\
+  & \texttt{gen\_one\_circuit\_bound\_primitive\_of\_fourTerm\_outside\_diag\_conic12\_and\_hi} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgments and Provenance}
+Upstream Lean~4 reference interfaces are archived read-only from
+\texttt{openai/math} Family~383~\cite{OAI383} under
+\texttt{docs/references/openai\_math\_383/}. No custom axioms,
+\texttt{sorry}, or \texttt{native\_decide} are used anywhere in
+\texttt{CollatzLab}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Baker1966}
+A.~Baker,
+\emph{Linear forms in the logarithms of algebraic numbers},
+Mathematika \textbf{13} (1966), 204--216.
+
+\bibitem{BrowkinBrzezinski1994}
+J.~Browkin and J.~Brzezi\'nski,
+\emph{Some remarks on the $abc$-conjecture},
+Math. Comp. \textbf{62} (1994), no.~206, 931--939.
+
+\bibitem{BrownawellMasser1986}
+W.~D.~Brownawell and D.~W.~Masser,
+\emph{Vanishing sums in function fields},
+Math. Proc. Cambridge Philos. Soc. \textbf{100} (1986), no.~3, 427--434.
+
+\bibitem{Brox2000}
+T.~Brox,
+\emph{Collatz cycles with few descents},
+Acta Arith. \textbf{92} (2000), no.~2, 181--188.
+
+\bibitem{Eliahou1993}
+S.~Eliahou,
+\emph{The $3x+1$ problem: new lower bounds on nontrivial cycle lengths},
+Discrete Math. \textbf{118} (1993), no.~1--3, 45--56.
+
+\bibitem{Hercher2023}
+C.~Hercher,
+\emph{There are no Collatz $m$-cycles with $m \le 91$},
+J. Integer Seq. \textbf{26} (2023), Article~23.3.5.
+
+\bibitem{LMN1995}
+M.~Laurent, M.~Mignotte, and Yu.~Nesterenko,
+\emph{Formes lin\'eaires en deux logarithmes et d\'eterminants
+d'interpolation},
+J. Number Theory \textbf{55} (1995), no.~2, 285--321.
+
+\bibitem{OAI383}
+{\raggedright
+OpenAI Math Repository,
+\emph{Family~383: Diophantine problems}, comparator files
+\texttt{EffectiveABC.lean}, \texttt{SharpHigherABC.lean},
+\texttt{MinimalFourTermException.lean},
+\texttt{EffectiveVojta.lean}, and \texttt{docs/383.md},
+December 2026.\par}
+
+\bibitem{Rhin1987}
+G.~Rhin,
+\emph{Approximants de Pad\'e et mesures effectives d'irrationalit\'e},
+S\'eminaire de Th\'eorie des Nombres, Paris 1985--86,
+Progr. Math. \textbf{71}, Birkh\"auser, 1987, pp.~155--164.
+
+\bibitem{SimonsDeWeger2005}
+J.~Simons and B.~de~Weger,
+\emph{Theoretical and computational bounds for $m$-cycles of the $3n+1$
+problem},
+Acta Arith. \textbf{117} (2005), no.~1, 51--70.
+
+\bibitem{Steiner1977}
+R.~P.~Steiner,
+\emph{A theorem on the Syracuse problem},
+Proceedings of the Seventh Manitoba Conference on Numerical Mathematics and
+Computing (1977), pp.~553--559.
+
+\bibitem{Tao2019}
+T.~Tao,
+\emph{Almost all orbits of the Collatz map attain almost bounded values},
+Forum Math. Pi \textbf{10} (2022), e12 (arXiv:1909.03562, 2019).
+
+\bibitem{Vojta1987}
+P.~Vojta,
+\emph{Diophantine Approximations and Value Distribution Theory},
+Lecture Notes in Math. \textbf{1239}, Springer-Verlag, Berlin, 1987.
+
+\bibitem{Voloch1985}
+J.~F.~Voloch,
+\emph{Diagonal equations over function fields},
+Bol. Soc. Brasil. Mat. \textbf{16} (1985), no.~2, 29--39.
+
+\end{thebibliography}
+
+\end{document}

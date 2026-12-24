@@ -1,0 +1,90 @@
+import CollatzLab.GenCollatzCycle
+import CollatzLab.EffectiveABCCycle
+import CollatzLab.FourTermExceptionCycle
+import CollatzLab.MCycleSubsumStructure
+
+-- GenCollatzCycle.lean (26 theorems/lemmas)
+#print axioms CollatzLab.genCollatzT_even
+#print axioms CollatzLab.genCollatzT_odd
+#print axioms CollatzLab.genCollatzT_one_eq
+#print axioms CollatzLab.genCollatzT_odd_run
+#print axioms CollatzLab.genCollatzT_odd_run_dvd
+#print axioms CollatzLab.genCollatzT_even_run
+#print axioms CollatzLab.isGenOneCircuit_one_iff
+#print axioms CollatzLab.gen_one_circuit_d5_x1
+#print axioms CollatzLab.gen_one_circuit_d5_x19
+#print axioms CollatzLab.gen_one_circuit_eq
+#print axioms CollatzLab.gen_one_circuit_q_eq
+#print axioms CollatzLab.gen_one_circuit_upper_ratio
+#print axioms CollatzLab.gen_one_circuit_five_b_bound
+#print axioms CollatzLab.gen_one_circuit_x_lt
+#print axioms CollatzLab.gen_one_circuit_four_term_nondegenerate
+#print axioms CollatzLab.isGenMCycle_one_iff
+#print axioms CollatzLab.isGenMCycle_of_oneCircuit
+#print axioms CollatzLab.gen_mcycle_block_eq
+#print axioms CollatzLab.genMCycleTuple_sum_eq_zero
+#print axioms CollatzLab.genMCycleTuple_ne_zero
+#print axioms CollatzLab.genMCycleTuple_gcd_dvd
+#print axioms CollatzLab.genMCycleTuple_prime_dvd
+#print axioms CollatzLab.gen_mcycle_prod_bounds
+#print axioms CollatzLab.gen_mcycle_linear_form_lt
+#print axioms CollatzLab.gen_mcycle_min_lt_two_pow
+#print axioms CollatzLab.gen_mcycle_min_lt_baker_poly
+
+-- EffectiveABCCycle.lean (20 theorems/lemmas)
+#print axioms CollatzLab.abcRadical_pos
+#print axioms CollatzLab.abcRadical_le_self
+#print axioms CollatzLab.abcRadical_mul_le
+#print axioms CollatzLab.abcRadical_prime_pow_le
+#print axioms CollatzLab.abcRadical_three_two_mul_le
+#print axioms CollatzLab.oaiCharge_rat_rat
+#print axioms CollatzLab.oaiCost_rat
+#print axioms CollatzLab.oaiRatioField_finrank_rat
+#print axioms CollatzLab.sharpHigherABCAt_of_hyp
+#print axioms CollatzLab.oaiTupleHeight_int_ge
+#print axioms CollatzLab.oaiRadical_int_le_log_rad
+#print axioms CollatzLab.gen_one_circuit_exp_bound_of_abc
+#print axioms CollatzLab.gen_one_circuit_explicit_bounds_of_abc_one
+#print axioms CollatzLab.gen_one_circuit_bounds_of_oai_effective_abc
+#print axioms CollatzLab.steiner_one_circuit_bounds_of_oai_effective_abc
+#print axioms CollatzLab.naive_three_term_abc_vacuous
+#print axioms CollatzLab.gen_mcycle_len_bound_of_sharp_higher_abc
+#print axioms CollatzLab.gen_mcycle_len_bound_of_sharp_higher_abc_and_baker
+#print axioms CollatzLab.gen_mcycle_generic_bounded_of_oai_sharp_higher_abc
+#print axioms CollatzLab.collatz_mcycle_generic_bounded_of_oai_sharp_higher_abc
+
+-- FourTermExceptionCycle.lean (18 theorems/lemmas)
+#print axioms CollatzLab.oaiRadical_nonneg
+#print axioms CollatzLab.oaiRadical_smul
+#print axioms CollatzLab.oaiTupleHeight_smul
+#print axioms CollatzLab.genOneCircuitTuple_ne_zero
+#print axioms CollatzLab.fourTermCoords_genOneCircuitAffine
+#print axioms CollatzLab.fourTermOpenU_genOneCircuitAffine
+#print axioms CollatzLab.oaiTupleHeight_genOneCircuitAffine
+#print axioms CollatzLab.oaiRadical_genOneCircuitAffine
+#print axioms CollatzLab.genOneCircuit_not_mem_diagLocus
+#print axioms CollatzLab.genOneCircuitTuple_no_conic12
+#print axioms CollatzLab.genOneCircuit_not_mem_conic12Locus
+#print axioms CollatzLab.genOneCircuit_height_lb
+#print axioms CollatzLab.genOneCircuit_radical_ub
+#print axioms CollatzLab.gen_one_circuit_bound_of_fourTerm_outside_set
+#print axioms CollatzLab.fourTermEstimate_outside_diag_conic12_false_of_lt_three
+#print axioms CollatzLab.gen_one_circuit_bound_of_fourTerm_outside_diag_conic12_and_hi
+#print axioms CollatzLab.gen_one_circuit_bound_of_fourTerm_diag_and_baker
+#print axioms CollatzLab.steiner_one_circuit_bound_of_fourTerm_c4_and_baker
+
+-- MCycleSubsumStructure.lean (13 theorems/lemmas)
+#print axioms CollatzLab.genCollatzT_mul_odd
+#print axioms CollatzLab.genCollatzT_iter_mul_odd
+#print axioms CollatzLab.genMCycle_gcd_dvd_all
+#print axioms CollatzLab.isGenMCycle_div_gcd
+#print axioms CollatzLab.genMCycleTuple_gcd_eq_one_of_coprime
+#print axioms CollatzLab.genOneCircuitTuple_gcd_eq_one_of_coprime
+#print axioms CollatzLab.gen_mcycle_three_pow_lt_two_pow
+#print axioms CollatzLab.genMCycleTuple_no_two_term_subsum
+#print axioms CollatzLab.genMCycleTuple_x_block_ne_zero
+#print axioms CollatzLab.genMCycle_height_lb_primitive
+#print axioms CollatzLab.gen_mcycle_len_bound_primitive_of_sharp_higher_abc
+#print axioms CollatzLab.genOneCircuit_height_lb_primitive
+#print axioms CollatzLab.gen_one_circuit_bound_primitive_of_fourTerm_outside_diag_conic12_and_hi
+

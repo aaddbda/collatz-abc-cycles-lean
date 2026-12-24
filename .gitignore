@@ -1,0 +1,23 @@
+# Lean / Lake build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python / OS / compiled binaries
+__pycache__/
+*.pyc
+.DS_Store
+*.out.exe
+scripts/route_a_gen3xd_verify
+scripts/route_a2_four_term_verify
+scripts/route_a3_mcycle_subsum_verify
