@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this Lean 4 formalization, paper, or C++17 verification suites, please cite this repository."
-title: "Conditional Explicit Bounds for Generalized 3x+d Cycles via the openai/math Family 383 Interfaces"
+message: "If you use this Lean 4 formalization, paper, or numerical verification suites, please cite this repository."
+title: "Conditional Explicit Bounds and Zero-Gap Low-Range Classifications for Generalized qx+d Cycles via the openai/math Family 383 Interfaces"
 type: software
 authors:
   - family-names: "Ke"
@@ -9,9 +9,16 @@ authors:
     alias: "canary-kwch"
     affiliation: "East China University of Science and Technology"
     orcid: "https://orcid.org/0009-0005-2875-719X"
-version: "1.1.0"
+version: "2.0.0"
 date-released: "2026-12-24"
 doi: "10.5281/zenodo.25600861"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25600861"
+    description: "Zenodo Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25602093"
+    description: "Zenodo Version DOI (v1.1.0)"
 license: Apache-2.0
 repository-code: "https://github.com/aaddbda/collatz-abc-cycles-lean"
 url: "https://github.com/aaddbda/collatz-abc-cycles-lean"
@@ -21,4 +28,5 @@ keywords:
   - lean4
   - mathlib
   - formal-verification
-  - diophantine-equations
+  - s-unit-equations
+  - congruence-sieve

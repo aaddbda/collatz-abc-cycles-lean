@@ -1,0 +1,116 @@
+import CollatzLab.ConditionalABC.Certs.CongruenceSieve
+import CollatzLab.ConditionalABC.Certs.LowRangeElim
+import CollatzLab.ConditionalABC.Core.BakerInterface
+import CollatzLab.ConditionalABC.Core.CycleEquation
+import CollatzLab.ConditionalABC.Core.RadicalBound
+import CollatzLab.ConditionalABC.Interfaces.Family383
+import CollatzLab.ConditionalABC.Plugs.UnconditionalBridge
+import CollatzLab.ConditionalABC.Theorems.CombinedBound
+import CollatzLab.ConditionalABC.Theorems.GenQxPlusD
+import CollatzLab.ConditionalABC.Theorems.MCycle
+import CollatzLab.ConditionalABC.Theorems.OneCycle
+
+#print axioms CollatzLab.ConditionalABC.Certs.checkURedRange_sound
+#print axioms CollatzLab.ConditionalABC.Certs.fastPowAux_eq
+#print axioms CollatzLab.ConditionalABC.Certs.fastPow_eq
+#print axioms CollatzLab.ConditionalABC.Certs.collatz_one_circuit_exact_n_le_1000
+#print axioms CollatzLab.ConditionalABC.Certs.five_x_plus_one_one_circuit_exact_n_le_500
+#print axioms CollatzLab.ConditionalABC.Certs.three_x_plus_five_one_circuit_exact_n_le_500
+#print axioms CollatzLab.ConditionalABC.Certs.sieveBlock_sound
+#print axioms CollatzLab.ConditionalABC.Certs.qx_mcycle_min_valley_contractive_bound
+#print axioms CollatzLab.ConditionalABC.Certs.collatz_pruned_mod256_count
+#print axioms CollatzLab.ConditionalABC.Certs.collatz_surviving_mod256_count
+#print axioms CollatzLab.ConditionalABC.Certs.five_x_plus_one_pruned_mod256_count
+#print axioms CollatzLab.ConditionalABC.Certs.five_x_plus_one_surviving_mod256_count
+#print axioms CollatzLab.ConditionalABC.Certs.collatz_mcycle_min_valley_sieve_mod256
+#print axioms CollatzLab.ConditionalABC.Certs.five_x_plus_one_mcycle_min_valley_sieve_mod256
+#print axioms CollatzLab.ConditionalABC.Certs.powMod_eq
+#print axioms CollatzLab.ConditionalABC.Certs.qx_one_circuit_unique_b
+#print axioms CollatzLab.ConditionalABC.Certs.firstReturnOdd_of_isQxOneCircuit
+#print axioms CollatzLab.ConditionalABC.Certs.isQxOneCircuit_n_le_of_lt
+#print axioms CollatzLab.ConditionalABC.Certs.isQxOneCircuit_b_le_of_lt
+#print axioms CollatzLab.ConditionalABC.Certs.collatz_one_circuit_no_nontrivial_le_1000
+#print axioms CollatzLab.ConditionalABC.Certs.five_x_plus_one_one_circuit_exact_le_500
+#print axioms CollatzLab.ConditionalABC.Certs.three_x_plus_five_one_circuit_exact_le_500
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_prod_bounds
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_linear_form_lt
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_x_lt_two_pow
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_x_lt_baker_poly
+#print axioms CollatzLab.ConditionalABC.Core.qxCollatzT_even
+#print axioms CollatzLab.ConditionalABC.Core.qxCollatzT_odd
+#print axioms CollatzLab.ConditionalABC.Core.qxCollatzT_odd_run
+#print axioms CollatzLab.ConditionalABC.Core.qxCollatzT_odd_run_dvd
+#print axioms CollatzLab.ConditionalABC.Core.qxCollatzT_even_run
+#print axioms CollatzLab.ConditionalABC.Core.qx_one_circuit_eq
+#print axioms CollatzLab.ConditionalABC.Core.qx_one_circuit_u_eq
+#print axioms CollatzLab.ConditionalABC.Core.qx_one_circuit_two_pow_b_lt
+#print axioms CollatzLab.ConditionalABC.Core.qx_one_circuit_x_lt
+#print axioms CollatzLab.ConditionalABC.Core.qx_one_circuit_four_term_nondegenerate
+#print axioms CollatzLab.ConditionalABC.Core.isQxMCycle_of_oneCircuit
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_block_eq
+#print axioms CollatzLab.ConditionalABC.Core.qxMCycleTuple_sum_eq_expr
+#print axioms CollatzLab.ConditionalABC.Core.qxMCycleTuple_sum_eq_zero
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_eq
+#print axioms CollatzLab.ConditionalABC.Core.qxMCycleTuple_ne_zero
+#print axioms CollatzLab.ConditionalABC.Core.collatz_trivial_one_circuit
+#print axioms CollatzLab.ConditionalABC.Core.three_x_plus_five_one_circuit_1
+#print axioms CollatzLab.ConditionalABC.Core.three_x_plus_five_one_circuit_5
+#print axioms CollatzLab.ConditionalABC.Core.three_x_plus_five_one_circuit_19
+#print axioms CollatzLab.ConditionalABC.Core.five_x_plus_one_one_circuit_1
+#print axioms CollatzLab.ConditionalABC.Core.five_x_plus_one_one_circuit_13
+#print axioms CollatzLab.ConditionalABC.Core.five_x_plus_one_two_cycle_17
+#print axioms CollatzLab.ConditionalABC.Core.radical_pos
+#print axioms CollatzLab.ConditionalABC.Core.radical_le_self
+#print axioms CollatzLab.ConditionalABC.Core.radical_mul_le
+#print axioms CollatzLab.ConditionalABC.Core.radical_pow_le
+#print axioms CollatzLab.ConditionalABC.Core.radical_q_two_mul_le
+#print axioms CollatzLab.ConditionalABC.Core.qx_mcycle_coprime_x0_q
+#print axioms CollatzLab.ConditionalABC.Core.qxMCycleTuple_prime_dvd
+#print axioms CollatzLab.ConditionalABC.Core.vojtaRadical_int_le_log_radical
+#print axioms CollatzLab.ConditionalABC.Core.tupleHeight_int_ge
+#print axioms CollatzLab.ConditionalABC.Core.vojtaRadical_qxMCycleTuple_le
+#print axioms CollatzLab.ConditionalABC.Core.tupleHeight_qxMCycleTuple_ge
+#print axioms CollatzLab.ConditionalABC.Interfaces.EffectiveABCInterface.toParam
+#print axioms CollatzLab.ConditionalABC.Interfaces.charge_rat_rat
+#print axioms CollatzLab.ConditionalABC.Interfaces.cost_rat
+#print axioms CollatzLab.ConditionalABC.Interfaces.ratioField_finrank_rat
+#print axioms CollatzLab.ConditionalABC.Interfaces.SharpHigherABCInterface.toParamRat
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeOneCycle
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeCombined3x1
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeCombined5x1
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeMCycle
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeComplete3x1
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeComplete5x1
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeComplete3x5
+#print axioms CollatzLab.ConditionalABC.Plugs.upgradeTwoCycleDichotomy
+#print axioms CollatzLab.ConditionalABC.Theorems.collatz_no_nontrivial_one_circuit_of_param_abc_le_1000
+#print axioms CollatzLab.ConditionalABC.Theorems.five_x_plus_one_exact_one_circuits_of_param_abc_le_500
+#print axioms CollatzLab.ConditionalABC.Theorems.three_x_plus_five_exact_one_circuits_of_param_abc_le_500
+#print axioms CollatzLab.ConditionalABC.Theorems.collatz_one_circuit_effective_abc_split
+#print axioms CollatzLab.ConditionalABC.Theorems.collatz_no_nontrivial_one_circuit_complete
+#print axioms CollatzLab.ConditionalABC.Theorems.five_x_plus_one_exact_one_circuits_complete
+#print axioms CollatzLab.ConditionalABC.Theorems.three_x_plus_five_exact_one_circuits_complete
+#print axioms CollatzLab.ConditionalABC.Theorems.five_x_plus_one_one_circuit_bounds_of_param_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.five_x_plus_one_one_circuit_bounds_of_effective_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.seven_x_plus_one_one_circuit_bounds_of_effective_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.three_x_plus_five_one_circuit_bounds_of_param_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.five_x_plus_one_anchor_1_satisfies_bound
+#print axioms CollatzLab.ConditionalABC.Theorems.five_x_plus_one_anchor_13_satisfies_bound
+#print axioms CollatzLab.ConditionalABC.Theorems.three_x_plus_five_anchor_19_satisfies_bound
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_mcycle_len_bound_of_param_higher_abc_baker_free
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_mcycle_len_bound_of_param_higher_abc_and_baker
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_mcycle_generic_bounded_of_sharp_higher_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.syracuse_bounded_trough_template_bound
+#print axioms CollatzLab.ConditionalABC.Theorems.qxMCycleTuple_v2_exact
+#print axioms CollatzLab.ConditionalABC.Theorems.qxMCycleV2_eq_zero_iff
+#print axioms CollatzLab.ConditionalABC.Theorems.qxMCycleV2_eq_imp_one_two
+#print axioms CollatzLab.ConditionalABC.Theorems.qxMCycleTuple_no_proper_vanishing_subsum
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_two_cycle_no_proper_vanishing_subsum
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_two_cycle_equal_valley_reduces_to_one_circuit
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_two_cycle_equal_valley_param_abc_bound
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_two_cycle_branch_dichotomy
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_one_circuit_bounds_of_param_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.qx_one_circuit_bounds_of_effective_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.collatz_one_circuit_bounds_of_effective_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.collatz_one_circuit_bounds_of_param_abc
+#print axioms CollatzLab.ConditionalABC.Theorems.naive_three_term_abc_vacuous

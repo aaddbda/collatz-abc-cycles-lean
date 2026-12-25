@@ -1,0 +1,17 @@
+{
+  "anchors_checked": 10,
+  "anchors_ok": 10,
+  "anchor_3x5_187_mNL": [6, 17, 27],
+  "checked_tuple_terms": 54,
+  "q7_cycles_le_100000": 1,
+  "total_samples": 100000000,
+  "samples_3x1": 50000000,
+  "samples_3x5": 25000000,
+  "samples_5x1": 25000000,
+  "low_range_1circuits_3x1_le_1000": [[1, 1, 1]],
+  "low_range_1circuits_5x1_le_500": [[1, 2, 3], [13, 3, 4]],
+  "low_range_1circuits_3x5_le_500": [[1, 1, 2], [5, 1, 1], [19, 3, 2]],
+  "overflows": 0,
+  "violations": 0,
+  "verified": true
+}

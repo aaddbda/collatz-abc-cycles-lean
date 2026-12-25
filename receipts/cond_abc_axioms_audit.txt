@@ -1,0 +1,187 @@
+'CollatzLab.ConditionalABC.Certs.checkURedRange_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.fastPowAux_eq' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.fastPow_eq' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.collatz_one_circuit_exact_n_le_1000' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.five_x_plus_one_one_circuit_exact_n_le_500' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.three_x_plus_five_one_circuit_exact_n_le_500' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.sieveBlock_sound' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.qx_mcycle_min_valley_contractive_bound' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.collatz_pruned_mod256_count' depends on axioms: [propext]
+'CollatzLab.ConditionalABC.Certs.collatz_surviving_mod256_count' depends on axioms: [propext]
+'CollatzLab.ConditionalABC.Certs.five_x_plus_one_pruned_mod256_count' depends on axioms: [propext]
+'CollatzLab.ConditionalABC.Certs.five_x_plus_one_surviving_mod256_count' depends on axioms: [propext]
+'CollatzLab.ConditionalABC.Certs.collatz_mcycle_min_valley_sieve_mod256' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.five_x_plus_one_mcycle_min_valley_sieve_mod256' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.powMod_eq' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.qx_one_circuit_unique_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.firstReturnOdd_of_isQxOneCircuit' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.isQxOneCircuit_n_le_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.isQxOneCircuit_b_le_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Certs.collatz_one_circuit_no_nontrivial_le_1000' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.five_x_plus_one_one_circuit_exact_le_500' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Certs.three_x_plus_five_one_circuit_exact_le_500' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_prod_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_linear_form_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_x_lt_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_x_lt_baker_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxCollatzT_even' depends on axioms: [propext]
+'CollatzLab.ConditionalABC.Core.qxCollatzT_odd' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxCollatzT_odd_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxCollatzT_odd_run_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxCollatzT_even_run' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_one_circuit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_one_circuit_u_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_one_circuit_two_pow_b_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_one_circuit_x_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_one_circuit_four_term_nondegenerate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Core.isQxMCycle_of_oneCircuit' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_block_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxMCycleTuple_sum_eq_expr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxMCycleTuple_sum_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxMCycleTuple_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.collatz_trivial_one_circuit' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.three_x_plus_five_one_circuit_1' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.three_x_plus_five_one_circuit_5' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.three_x_plus_five_one_circuit_19' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.five_x_plus_one_one_circuit_1' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.five_x_plus_one_one_circuit_13' depends on axioms: [propext, Quot.sound]
+'CollatzLab.ConditionalABC.Core.five_x_plus_one_two_cycle_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.radical_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.radical_le_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.radical_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.radical_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.radical_q_two_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qx_mcycle_coprime_x0_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.qxMCycleTuple_prime_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.vojtaRadical_int_le_log_radical' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Core.tupleHeight_int_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Core.vojtaRadical_qxMCycleTuple_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Core.tupleHeight_qxMCycleTuple_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Interfaces.EffectiveABCInterface.toParam' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Interfaces.charge_rat_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Interfaces.cost_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Interfaces.ratioField_finrank_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Interfaces.SharpHigherABCInterface.toParamRat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeOneCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeCombined3x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeCombined5x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeMCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeComplete3x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeComplete5x1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeComplete3x5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Plugs.upgradeTwoCycleDichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.collatz_no_nontrivial_one_circuit_of_param_abc_le_1000' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.five_x_plus_one_exact_one_circuits_of_param_abc_le_500' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.three_x_plus_five_exact_one_circuits_of_param_abc_le_500' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.collatz_one_circuit_effective_abc_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.collatz_no_nontrivial_one_circuit_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.five_x_plus_one_exact_one_circuits_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.three_x_plus_five_exact_one_circuits_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.five_x_plus_one_one_circuit_bounds_of_param_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.five_x_plus_one_one_circuit_bounds_of_effective_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.seven_x_plus_one_one_circuit_bounds_of_effective_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.three_x_plus_five_one_circuit_bounds_of_param_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.five_x_plus_one_anchor_1_satisfies_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.five_x_plus_one_anchor_13_satisfies_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.three_x_plus_five_anchor_19_satisfies_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_mcycle_len_bound_of_param_higher_abc_baker_free' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_mcycle_len_bound_of_param_higher_abc_and_baker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_mcycle_generic_bounded_of_sharp_higher_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.syracuse_bounded_trough_template_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qxMCycleTuple_v2_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qxMCycleV2_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qxMCycleV2_eq_imp_one_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qxMCycleTuple_no_proper_vanishing_subsum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_two_cycle_no_proper_vanishing_subsum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_two_cycle_equal_valley_reduces_to_one_circuit' depends on axioms: [propext,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_two_cycle_equal_valley_param_abc_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_two_cycle_branch_dichotomy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_one_circuit_bounds_of_param_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.qx_one_circuit_bounds_of_effective_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.collatz_one_circuit_bounds_of_effective_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.collatz_one_circuit_bounds_of_param_abc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CollatzLab.ConditionalABC.Theorems.naive_three_term_abc_vacuous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - name: Verify bundle SHA-256 manifest
         run: sha256sum -c SHA256SUMS.txt
-      - name: Verify Lean hygiene and axiom receipts
+      - name: Verify Lean hygiene (15 modules), 188 axioms receipts, and 5 JSON audits
         run: |
           python3 - <<'PY'
           import json, re
@@ -26,13 +26,23 @@ jobs:
               "lean/CollatzLab/EffectiveABCCycle.lean",
               "lean/CollatzLab/FourTermExceptionCycle.lean",
               "lean/CollatzLab/MCycleSubsumStructure.lean",
+              "lean/CollatzLab/ConditionalABC/Interfaces/Family383.lean",
+              "lean/CollatzLab/ConditionalABC/Core/CycleEquation.lean",
+              "lean/CollatzLab/ConditionalABC/Core/RadicalBound.lean",
+              "lean/CollatzLab/ConditionalABC/Core/BakerInterface.lean",
+              "lean/CollatzLab/ConditionalABC/Certs/LowRangeElim.lean",
+              "lean/CollatzLab/ConditionalABC/Certs/CongruenceSieve.lean",
+              "lean/CollatzLab/ConditionalABC/Theorems/OneCycle.lean",
+              "lean/CollatzLab/ConditionalABC/Theorems/GenQxPlusD.lean",
+              "lean/CollatzLab/ConditionalABC/Theorems/MCycle.lean",
+              "lean/CollatzLab/ConditionalABC/Theorems/CombinedBound.lean",
+              "lean/CollatzLab/ConditionalABC/Plugs/UnconditionalBridge.lean",
           ]
           bad_pat = re.compile(r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b")
 
           def strip_lean_comments(src: str) -> str:
               out = []
-              i, n = 0, len(src)
-              depth = 0
+              i, n, depth = 0, len(src), 0
               while i < n:
                   if depth == 0 and src[i:i+2] == "--":
                       while i < n and src[i] != "\n":
@@ -53,23 +63,26 @@ jobs:
               text = Path(m).read_text(encoding="utf-8")
               over = [idx + 1 for idx, line in enumerate(text.splitlines()) if len(line) > 100]
               assert not over, f"{m} lines > 100 chars: {over}"
-              code = strip_lean_comments(text)
-              hits = bad_pat.findall(code)
+              hits = bad_pat.findall(strip_lean_comments(text))
               assert not hits, f"{m} forbidden tokens in code: {hits}"
-          print(f"PASS hygiene scan on {len(mods)} Route A Lean modules")
+          print(f"PASS hygiene scan on {len(mods)} Lean modules")
 
-          ax = Path("receipts/axioms_audit.txt").read_text(encoding="utf-8")
-          blocks = re.findall(
-              r"'([^']+)' (depends on axioms: \[[^\]]+\]|does not depend on any axioms)",
-              ax, flags=re.S,
-          )
-          assert len(blocks) == 84, f"Expected 84 axiom entries, got {len(blocks)}"
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for name, rest in blocks:
-              if "depends on axioms:" in rest:
-                  axs = {s.strip() for s in rest.split("[", 1)[1].split("]", 1)[0].split(",")}
-                  assert axs.issubset(allowed), f"Non-standard axioms for {name}: {axs}"
-          print("PASS 84/84 axiom receipt entries clean")
+          for rpath, expected in [
+              ("receipts/axioms_audit.txt", 84),
+              ("receipts/cond_abc_axioms_audit.txt", 104),
+          ]:
+              ax = Path(rpath).read_text(encoding="utf-8")
+              blocks = re.findall(
+                  r"'(.+?)'\s+(depends on axioms:\s*\[[^\]]+\]|does not depend on any axioms)",
+                  ax, flags=re.S,
+              )
+              assert len(blocks) == expected, f"{rpath}: expected {expected}, got {len(blocks)}"
+              for name, rest in blocks:
+                  if "depends on axioms:" in rest:
+                      axs = {s.strip() for s in rest.split("[", 1)[1].split("]", 1)[0].split(",") if s.strip()}
+                      assert axs.issubset(allowed), f"{rpath}: non-standard axioms for {name}: {axs}"
+              print(f"PASS {rpath}: {expected}/{expected} clean")
 
           j1 = json.loads(Path("scripts/route_a_gen3xd_verify_results.json").read_text())
           assert j1["verified"] is True and j1["odd_run_overflow_count"] == 0 and j1["cycle_overflow_count"] == 0
@@ -79,14 +92,22 @@ jobs:
           j3 = json.loads(Path("scripts/route_a3_mcycle_subsum_verify_results.json").read_text())
           assert j3["verified"] == 1 and j3["overflow"] == 0 and j3["violations"] == 0
           assert j3["proper_subsum_hits_total"] == 0
-          print("PASS all 3 C++17 numerical audit JSON receipts")
+          j4 = json.loads(Path("scripts/cond_abc_qx_verify_results.json").read_text())
+          assert j4["verified"] is True and j4["overflows"] == 0 and j4["violations"] == 0
+          j5 = json.loads(Path("scripts/cond_abc_gpu_1e10_results.json").read_text())
+          assert j5["post_verified"] is True and j5["unresolved_overflows"] == 0
+          assert all(m["gpu_overflow_count"] == 0 for m in j5["maps"])
+          print("PASS all 5 numerical audit JSON receipts (incl. 15B GPU scan)")
           PY
-      - name: Run 2-adic valuation check
-        run: python3 scripts/route_a4_v2_check.py
-      - name: Compile C++17 verification harnesses
+      - name: Run 2-adic valuation and Steiner low-range checks
+        run: |
+          python3 scripts/route_a4_v2_check.py
+          python3 scripts/cond_abc_lowrange_check.py
+      - name: Compile all 4 C++17 verification harnesses
         run: |
           g++ -O3 -std=c++17 -pthread scripts/route_a_gen3xd_verify.cpp -o /tmp/ci_a1
           g++ -O3 -std=c++17 -pthread scripts/route_a2_four_term_verify.cpp -o /tmp/ci_a2
           g++ -O3 -std=c++17 -pthread scripts/route_a3_mcycle_subsum_verify.cpp -o /tmp/ci_a3
-          rm -f /tmp/ci_a1 /tmp/ci_a2 /tmp/ci_a3
-          echo "PASS all 3 C++17 harnesses compiled cleanly"
+          g++ -O3 -std=c++17 -pthread scripts/cond_abc_qx_verify.cpp -o /tmp/ci_a4
+          rm -f /tmp/ci_a1 /tmp/ci_a2 /tmp/ci_a3 /tmp/ci_a4
+          echo "PASS all 4 C++17 harnesses compiled cleanly"

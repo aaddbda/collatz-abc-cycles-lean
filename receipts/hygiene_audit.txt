@@ -1,14 +1,16 @@
-=== Route A v1.1.0 Hygiene & Toolchain Audit (2026-12-24, Round 44) ===
-GenCollatzCycle.lean: lines=860, max_len=98, lines_gt_100=[], bad_code_tokens=[], public_theorems=26
-EffectiveABCCycle.lean: lines=989, max_len=100, lines_gt_100=[], bad_code_tokens=[], public_theorems=20
-FourTermExceptionCycle.lean: lines=979, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=18
-MCycleSubsumStructure.lean: lines=1007, max_len=99, lines_gt_100=[], bad_code_tokens=[], public_theorems=20
-TOTAL_ROUTE_A_LINES=3835
-TOTAL_PUBLIC_THEOREMS_AND_LEMMAS=84
-TRANSITIVE_LEAN_FILES=27 (4 Route A + 23 deps)
-
-=== Toolchain Versions ===
-lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
-lake: Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
-g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
-tectonic: tectonic 0.15.0
+lean/CollatzLab/GenCollatzCycle.lean: lines=860 max_len=98 gt100=0 bad_toks=[] thms=26
+lean/CollatzLab/EffectiveABCCycle.lean: lines=989 max_len=100 gt100=0 bad_toks=[] thms=20
+lean/CollatzLab/FourTermExceptionCycle.lean: lines=979 max_len=99 gt100=0 bad_toks=[] thms=18
+lean/CollatzLab/MCycleSubsumStructure.lean: lines=1007 max_len=99 gt100=0 bad_toks=[] thms=20
+lean/CollatzLab/ConditionalABC/Interfaces/Family383.lean: lines=239 max_len=99 gt100=0 bad_toks=[] thms=5
+lean/CollatzLab/ConditionalABC/Core/CycleEquation.lean: lines=708 max_len=100 gt100=0 bad_toks=[] thms=23
+lean/CollatzLab/ConditionalABC/Core/RadicalBound.lean: lines=549 max_len=100 gt100=0 bad_toks=[] thms=11
+lean/CollatzLab/ConditionalABC/Core/BakerInterface.lean: lines=218 max_len=97 gt100=0 bad_toks=[] thms=4
+lean/CollatzLab/ConditionalABC/Certs/LowRangeElim.lean: lines=434 max_len=99 gt100=0 bad_toks=[] thms=8
+lean/CollatzLab/ConditionalABC/Certs/CongruenceSieve.lean: lines=977 max_len=100 gt100=0 bad_toks=[] thms=14
+lean/CollatzLab/ConditionalABC/Theorems/OneCycle.lean: lines=222 max_len=99 gt100=0 bad_toks=[] thms=5
+lean/CollatzLab/ConditionalABC/Theorems/GenQxPlusD.lean: lines=113 max_len=97 gt100=0 bad_toks=[] thms=7
+lean/CollatzLab/ConditionalABC/Theorems/MCycle.lean: lines=534 max_len=100 gt100=0 bad_toks=[] thms=12
+lean/CollatzLab/ConditionalABC/Theorems/CombinedBound.lean: lines=258 max_len=95 gt100=0 bad_toks=[] thms=7
+lean/CollatzLab/ConditionalABC/Plugs/UnconditionalBridge.lean: lines=134 max_len=98 gt100=0 bad_toks=[] thms=8
+TOTAL: modules=15 lines=8221 thms=188 axioms_core=84 axioms_cond_abc=104 axioms_total=188 NON_STANDARD=[]

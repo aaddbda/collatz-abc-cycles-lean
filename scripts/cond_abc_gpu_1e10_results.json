@@ -1,0 +1,138 @@
+{
+  "gpu_name": "AMD Radeon RX 7900 XT",
+  "gpu_arch": "gfx1100",
+  "max_x": 10000000000,
+  "total_odd_scanned": 15000000000,
+  "total_elapsed_sec": 1.566,
+  "maps": [
+    {
+      "name": "3x+1",
+      "q": 3,
+      "d": 1,
+      "odd_scanned": 5000000000,
+      "elapsed_sec": 0.493,
+      "hit_count": 1,
+      "gpu_overflow_count": 0,
+      "cpu_1e7_c1": 1,
+      "cpu_1e7_c2": 0,
+      "cpu_1e7_ovf": 0,
+      "hits": [
+        {
+          "kind": 1,
+          "x0": 1,
+          "x1": 1,
+          "k0": 1,
+          "b0": 1,
+          "k1": 0,
+          "b1": 0
+        }
+      ],
+      "overflow_candidates_truncated": false,
+      "overflow_candidates": [],
+      "overflow_resolved_exact": 0,
+      "overflow_extra_hits": []
+    },
+    {
+      "name": "3x+5",
+      "q": 3,
+      "d": 5,
+      "odd_scanned": 5000000000,
+      "elapsed_sec": 0.449,
+      "hit_count": 4,
+      "gpu_overflow_count": 0,
+      "cpu_1e7_c1": 3,
+      "cpu_1e7_c2": 1,
+      "cpu_1e7_ovf": 0,
+      "hits": [
+        {
+          "kind": 1,
+          "x0": 1,
+          "x1": 1,
+          "k0": 1,
+          "b0": 2,
+          "k1": 0,
+          "b1": 0
+        },
+        {
+          "kind": 1,
+          "x0": 5,
+          "x1": 5,
+          "k0": 1,
+          "b0": 1,
+          "k1": 0,
+          "b1": 0
+        },
+        {
+          "kind": 1,
+          "x0": 19,
+          "x1": 19,
+          "k0": 3,
+          "b0": 2,
+          "k1": 0,
+          "b1": 0
+        },
+        {
+          "kind": 2,
+          "x0": 23,
+          "x1": 29,
+          "k0": 2,
+          "b0": 1,
+          "k1": 1,
+          "b1": 1
+        }
+      ],
+      "overflow_candidates_truncated": false,
+      "overflow_candidates": [],
+      "overflow_resolved_exact": 0,
+      "overflow_extra_hits": []
+    },
+    {
+      "name": "5x+1",
+      "q": 5,
+      "d": 1,
+      "odd_scanned": 5000000000,
+      "elapsed_sec": 0.556,
+      "hit_count": 3,
+      "gpu_overflow_count": 0,
+      "cpu_1e7_c1": 2,
+      "cpu_1e7_c2": 1,
+      "cpu_1e7_ovf": 0,
+      "hits": [
+        {
+          "kind": 1,
+          "x0": 1,
+          "x1": 1,
+          "k0": 2,
+          "b0": 3,
+          "k1": 0,
+          "b1": 0
+        },
+        {
+          "kind": 1,
+          "x0": 13,
+          "x1": 13,
+          "k0": 3,
+          "b0": 4,
+          "k1": 0,
+          "b1": 0
+        },
+        {
+          "kind": 2,
+          "x0": 17,
+          "x1": 27,
+          "k0": 2,
+          "b0": 2,
+          "k1": 1,
+          "b1": 2
+        }
+      ],
+      "overflow_candidates_truncated": false,
+      "overflow_candidates": [],
+      "overflow_resolved_exact": 0,
+      "overflow_extra_hits": []
+    }
+  ],
+  "post_verified": true,
+  "unresolved_overflows": 0,
+  "extra_hits_from_overflows": 0
+}

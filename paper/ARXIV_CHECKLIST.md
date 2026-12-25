@@ -1,18 +1,18 @@
-# arXiv Submission Checklist — Route A (`math.NT`, cross-list `cs.LO`)
+# arXiv Submission Checklist — Route A `v2.0.0` (`math.NT`, cross-list `cs.LO`)
 
-- **Title**: *Conditional Explicit Bounds for Generalized $3x+d$ Cycles via the `openai/math` Family 383 Interfaces*
-- **Author**: Wangchaohong Ke (East China University of Science and Technology, `kewangchaohong@gmail.com`)
+- **Title**: *Conditional Explicit Bounds and Zero-Gap Low-Range Classifications for Generalized $qx+d$ Cycles via the `openai/math` Family 383 Interfaces*
+- **Author**: Wangchaohong Ke (East China University of Science and Technology, `kewangchaohong@gmail.com`, ORCID `0009-0005-2875-719X`)
 - **Primary Category**: `math.NT` (Number Theory)
 - **Cross-list**: `cs.LO` (Logic in Computer Science)
 - **License**: Apache 2.0 (code) / CC BY 4.0 (paper)
-- **Repo**: `https://github.com/aaddbda/collatz-abc-cycles-lean` (release `v1.1.0`)
-- **Zenodo**: Concept DOI `10.5281/zenodo.25600861` (`v1.1.0` Version DOI: `10.5281/zenodo.25602093`)
+- **Repo**: `https://github.com/aaddbda/collatz-abc-cycles-lean` (release `v2.0.0`)
+- **Zenodo**: Concept DOI `10.5281/zenodo.25600861` (prior `v1.1.0` DOI: `10.5281/zenodo.25602093`)
 
-## Formatting & Citation Audit Fixes (2026-12-24)
-- [x] `OAI383` cites repo URL `https://github.com/openai/math`, exact commit `2c4c41bc28c6b9ea621a8ca587988cfff55c269c` (`2026-12-12`), and all 3 Family 383 preprint links.
-- [x] Abstract compressed to `1,347` plain-text chars (`201` words, well under arXiv `1,920`-char limit); Academic boundary statement moved to Section 1.
-- [x] Table 3 float barrier (`\FloatBarrier`) keeps all tables strictly before `References`.
-- [x] Unified template: `11pt, a4paper, margin=1in, T1 fontenc, microtype`, `Preprint` date, Keywords, MSC 2020, Data and Code Availability, Funding/COI & AI-assistance statement.
-- [x] Citation key `Tao2019` renamed to `Tao2022`; Brox (2000) phrasing clarified (`\delta(\Gamma)/|\Gamma|`).
-- [x] `14/14` bidirectional citations, `??` = false, Tectonic `0` errors / `0` warnings / `0` boxes.
+## Verification Summary (`v2.0.0`, 2026-12-24)
+- [x] `15` Lean 4.36.0 modules (`8,318` jobs, `0` errors, `0` warnings, `0` `sorry`, `0` `native_decide`): `4` core Route A (`84` theorems) + `11` `ConditionalABC/` (`104` theorems) = **`188/188` standard-axiom theorems**.
+- [x] Cleaned redundant `hL_pow : LStart = LStart` placeholder in `CongruenceSieve.lean`.
+- [x] CPU audits: `4 × 10^8` odd samples (`3 × 10^8` `3x+d` + `10^8` `qx+d`, `0` overflows, `0` violations).
+- [x] GPU HIP audit: `1.5 × 10^{10}` odd integers ($x_0 \le 10^{10}$, `3x+1`, `3x+5`, `5x+1`, AMD RX 7900 XT, `1.566 s`, `gpu_ovf = 0`, `POST_VERIFIED = true`).
+- [x] `OAI383` cites repo URL, commit `2c4c41bc28c6b9ea621a8ca587988cfff55c269c`, and all 3 Family 383 preprint links; `Lean4` cited; `15/15` bidirectional citations.
+- [x] Abstract `1,329` plain-text chars (`184` words, well under arXiv `1,920`-char limit); `0` warnings / `0` boxes; all 4 tables strictly before `References`.
 - [ ] Upload `route_a_abc_collatz.tex` (only `.tex`, no `.pdf`) to arXiv after first-time `math.NT` endorsement (`QU7XZI`) clears.

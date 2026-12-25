@@ -19,8 +19,8 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{Conditional Explicit Bounds for Generalized $3x+d$ Cycles\\
-via the \texttt{openai/math} Family~383 Interfaces}
+\title{Conditional Explicit Bounds and Zero-Gap Low-Range Classifications\\
+for Generalized $qx+d$ Cycles via the \texttt{openai/math} Family~383 Interfaces}
 \author{Wangchaohong Ke\\
 \small East China University of Science and Technology\\
 \small \texttt{kewangchaohong@gmail.com}\\
@@ -31,33 +31,31 @@ via the \texttt{openai/math} Family~383 Interfaces}
 \maketitle
 
 \begin{abstract}\raggedright
-We formalize in Lean~4.36 (84 theorems, zero \texttt{sorry}, zero
-\texttt{native\_decide}, standard axioms only) explicit \emph{conditional
-reductions} from the public Diophantine interfaces of \texttt{openai/math}
-Family~383 (\texttt{EffectiveABC}, \texttt{SharpHigherABC}, and
-\texttt{MinimalFourTermException}) to finiteness and explicit length bounds
-for cycles of the generalized compressed Collatz maps $T_d(n)=n/2$ ($n$ even)
-and $(3n+d)/2$ ($n$ odd), for odd $d \ge 1$.
-For $1$-circuits, a $2$-adic $q$-reduction yields an exception-free,
-Baker-free bound from three-term effective $abc$, contrasted with a formalized
-vacuity control. In the four-term model ($m=1$), every $1$-circuit
-unconditionally avoids the $3$ vanishing-subsum lines $\mathcal{L}_1$ and all
-$12$ Browkin--Brzezi\'nski/Vojta conics $\mathcal{L}_2$; a cubic rational
-counterexample refutes the bound outside $\mathcal{L}_1 \cup \mathcal{L}_2$
-for every $c < 3$, so $1 < c < 2$ retains a residual set
-$\mathcal{E}_{\mathrm{hi}}$ while Baker-combined $c > 3$ needs only
-$\mathcal{L}_1$. For general $m$-cycles, we derive the exact
-$(2m+2)$-term $\{2,3\}$-unit zero-sum identity, sharpen bounds by $\log d$ via
-primitive reduction $(d,x) \mapsto (d/g, x/g)$, and prove unconditionally for
-all $m \ge 1$ that no proper subsum ($1 \le |S| \le 2m+1$) vanishes via an
-exact $2$-adic valuation profile. A $3\times 10^8$-sample C++17 audit backs
-all algebraic identities. Every conditional result assumes the upstream
-interface as an explicit \texttt{Prop} hypothesis; no unconditional claim is
-made regarding $abc$ or Collatz.
+We formalize in Lean~4.36 (15 modules, 188 public theorems, zero
+\texttt{sorry}, zero \texttt{native\_decide}, standard axioms only) explicit
+\emph{conditional reductions} from the public Diophantine interfaces of
+\texttt{openai/math} Family~383 (\texttt{EffectiveABC},
+\texttt{SharpHigherABC}, and \texttt{MinimalFourTermException}) to finiteness,
+explicit length bounds, and zero-gap low-range classifications for cycles of
+generalized compressed $qx+d$ maps (odd $q \ge 3$, odd $d \ge 1$,
+$\gcd(q,d)=1$). For $3x+d$, a $2$-adic $q$-reduction yields exception-free
+$1$-circuit bounds, unconditional avoidance of $\mathcal{L}_1$ and all $12$
+Browkin--Brzezi\'nski/Vojta conics $\mathcal{L}_2$ (with a cubic counterexample
+for every $c < 3$), $\log d$-sharpened primitive bounds, and all-$m$ proper
+subsum exclusion via an exact $2$-adic valuation profile. Extending this to
+arbitrary odd $q \ge 3$ (\texttt{ConditionalABC/}, 11 modules, 104 theorems),
+we establish the $(q-2)$ affine invariant, $(q-2)$-free height lower bounds,
+universal $\delta=1/q$ $1$-circuit bounds, pure-kernel zero-gap complete
+$1$-circuit classifications for $3x+1$, $5x+1$, and $3x+5$ (for $C \le 10^{200}$,
+$10^{45}$, $10^{100}$), unconditional arbitrary-$m$ mod-$256$ sieves, and an
+$m=2$ branch dichotomy behind a single-line \texttt{UnconditionalBridge}.
+CPU audits ($4\times 10^8$ odd samples) and an AMD RX~7900~XT GPU HIP scan
+($1.5\times 10^{10}$ odd integers, $x_0 \le 10^{10}$, $1.566$\,s) corroborate
+all results. No unconditional claim is made regarding $abc$ or Collatz.
 \end{abstract}
 
-\noindent\textbf{Keywords:} generalized Collatz map; $m$-cycles; $abc$
-conjecture; $S$-unit equations; Lean~4; formal verification.
+\noindent\textbf{Keywords:} generalized Collatz map; $qx+d$ cycles; $abc$
+conjecture; $S$-unit equations; Lean~4; formal verification; congruence sieve.
 
 \noindent\textbf{MSC 2020:} 11B83, 11D75, 11J86, 68V20.
 
@@ -559,66 +557,132 @@ $d$ & $x_0$ & $n$ & $b$ & $q_3$ (3-term) & $q_4$ (4-term) \\
 \end{tabular}
 \end{table}
 
-\section{Lean 4 Formalization Cross-Reference}
-\label{sec:lean}
+\section{Generalization to Odd \texorpdfstring{$qx+d$}{qx+d} Maps, Zero-Gap Certificates, and GPU Audit}
+\label{sec:conditional-abc}
 
-All four modules in Table~\ref{tab:lean} compile cleanly under Lean~v4.36.0
-and Mathlib~v4.36.0 (full repository \texttt{CollatzLab} build: 7740 jobs;
-standalone Route~A subset: 7185 jobs; 84 public theorems and lemmas;
-0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide}).
-Every exported theorem passes \texttt{\#print axioms} depending only on
-subsets of [\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].
+In version~\texttt{v2.0.0} we extend the $3x+d$ core to all odd $q \ge 3$ and
+odd $d \ge 1$ with $\gcd(q,d) = 1$ in the pluggable sub-library
+\texttt{CollatzLab/ConditionalABC/} ($11$ modules, $4{,}388$ lines, $104$
+public theorems).
+
+\subsection{The \texorpdfstring{$(q-2)$}{(q-2)} Affine Invariant, Height Cancellation, and \texorpdfstring{$m=2$}{m=2} Dichotomy}
+{\raggedright
+Along any run of $k$ consecutive odd steps of the compressed map
+$T_{q,d}(n) = n/2$ ($n$ even), $(qn+d)/2$ ($n$ odd), we prove the exact
+invariant
+\[
+  2^k\bigl((q-2)T_{q,d}^{[k]}(x) + d\bigr) = q^k\bigl((q-2)x + d\bigr).
+\]
+For the $(2m+2)$-term $\{2,q\}$-unit zero-sum tuple of an $m$-cycle
+(\texttt{qxMCycleTuple}), $\gcd(x_0,q)=1$ and $\gcd(a_0,a_2) \mid (q-2)d$
+cancel the $(q-2)$ factor identically in the projective height lower bound:
+\[
+  \mathrm{tupleHeight}(a) \ge L\log 2 + \log x_0 - \log d,
+  \qquad
+  \mathrm{vojtaRadical}(a) \le \log\bigl(2q(q-2)d\bigr) + \log x_0.
+\]
+For $1$-circuits, taking $\delta = 1/q$ guarantees a strictly positive
+denominator $(1+\delta)\log 2 - \delta\log q > 0$ (since $q < 2^{q+1}$) for
+every odd $q \ge 3$, yielding an exception-free, Baker-free bound
+(\texttt{qx\_one\_circuit\_bounds\_of\_effective\_abc}). The exact $2$-adic
+valuation uniqueness profile extends verbatim to \texttt{qxMCycleV2}, excluding
+every proper subsum ($1 \le |S| \le 2m+1$) unconditionally for all odd $q \ge 3$
+and all $m \ge 1$. For $m = 2$, this covers all $62$ proper subsets and yields
+the branch dichotomy (\texttt{qx\_two\_cycle\_branch\_dichotomy}) splitting
+$x_0 = x_1$ (reducing to a $1$-circuit) from true $2$-cycles $x_0 < x_1$.\par}
+
+\subsection{Zero-Gap Pure-Kernel Classifications and Mod-\texorpdfstring{$256$}{256} Sieves}
+Using structurally recursive binary exponentiation (\texttt{fastPowAux}) and a
+coarse-then-fine threshold stepper (\texttt{advanceLCoarse}) verified purely
+by kernel \texttt{by decide} (zero \texttt{native\_decide}),
+\texttt{Certs/CongruenceSieve.lean} proves complete $u$-reduction coverage for
+all $x \in \mathbb{N}$ up to $n \le 1000$ ($3x+1$) and $n \le 500$ ($5x+1$,
+$3x+5$). Stitched with \texttt{ParamABCInterface (1/2) C} in
+\texttt{Theorems/CombinedBound.lean}, this yields three unbounded-$x$
+\emph{zero-gap} complete classifications:
+\begin{itemize}
+  \item $3x+1$ ($C \le 10^{200}$): unique $1$-circuit $(x,n,b)=(1,1,1)$;
+  \item $5x+1$ ($C \le 10^{45}$): unique $1$-circuits $(1,2,3)$ and $(13,3,4)$;
+  \item $3x+5$ ($C \le 10^{100}$): unique $1$-circuits $(1,1,2)$, $(5,1,1)$,
+    and $(19,3,2)$.
+\end{itemize}
+Independently of $abc$, the kernel-certified mod-$256$ contractive sieve
+eliminates $86/128$ ($67.19\%$) odd minimum-valley residue classes for all
+$m$-cycles of $3x+1$ ($x_0 > 1$) and $39/128$ ($30.47\%$) for $5x+1$
+($x_0 \notin \{1,13\}$), for arbitrary $m \ge 1$.
+\texttt{Plugs/UnconditionalBridge.lean} exposes single-line \texttt{import}
+upgrade wrappers ready for upstream Lean~4.34.1/4.36.0 alignment once
+Family~383 completes traditional human peer review.
+
+\subsection{CPU \texorpdfstring{($10^8$)}{(1e8)} and GPU \texorpdfstring{($1.5\times 10^{10}$)}{(1.5e10)} Audits for \texorpdfstring{$qx+d$}{qx+d}}
+Beyond the $3\times 10^8$-sample $3x+d$ audit above, we verified $10^8$ odd
+affine runs across $3x+1$, $3x+5$, $5x+1$, and $7x+1$ in C++17
+(\texttt{cond\_abc\_qx\_verify.cpp}, $0$ overflows, $0$ violations) plus
+Steiner brute-force cross-checks (\texttt{cond\_abc\_lowrange\_check.py}), and
+ran an AMD Radeon RX~7900~XT (\texttt{gfx1100}) HIP/ROCm kernel with exact
+device-side 128-bit overflow detection and Python arbitrary-precision
+post-verification over all odd $x_0 \le 10^{10}$ (Table~\ref{tab:gpu}).
 
 \begin{table}[ht]
 \centering
 \scriptsize
-\caption{Lean~4 modules in \texttt{CollatzLab/} (Lean v4.36.0, Mathlib v4.36.0).}
-\label{tab:lean}
-\begin{tabular}{@{}ll@{}}
+\caption{AMD RX~7900~XT GPU scan of all odd $x_0 \le 10^{10}$
+(\texttt{cond\_abc\_gpu\_scan\_1e10.hip}; $1.566$\,s total,
+\texttt{gpu\_ovf}$=0$, \texttt{POST\_VERIFIED=true}). Scope covers $1$-circuits
+and minimal-valley $2$-cycles (not $m \ge 3$ cycles).}
+\label{tab:gpu}
+\begin{tabular}{@{}lrrrl@{}}
 \toprule
-Module & Key Verified Theorems \\
+Map & Odd $x_0$ scanned & Time (s) & Ovf & Verified hits $(m, x_0)$ \\
 \midrule
-\texttt{GenCollatzCycle.lean} &
-  \texttt{gen\_one\_circuit\_q\_eq},
-  \texttt{gen\_one\_circuit\_five\_b\_bound}, \\
-  & \texttt{gen\_one\_circuit\_four\_term\_nondegenerate}, \\
-  & \texttt{genMCycleTuple\_sum\_eq\_zero},
-    \texttt{genMCycleTuple\_gcd\_dvd}, \\
-  & \texttt{gen\_mcycle\_min\_lt\_two\_pow},
-    \texttt{gen\_mcycle\_min\_lt\_baker\_poly} \\
-\texttt{EffectiveABCCycle.lean} &
-  \texttt{oaiCharge\_rat\_rat}, \texttt{oaiCost\_rat}, \\
-  & \texttt{oaiTupleHeight\_int\_ge}, \texttt{oaiRadical\_int\_le\_log\_rad}, \\
-  & \texttt{gen\_one\_circuit\_explicit\_bounds\_of\_abc\_one}, \\
-  & \texttt{steiner\_one\_circuit\_bounds\_of\_oai\_effective\_abc}, \\
-  & \texttt{naive\_three\_term\_abc\_vacuous}, \\
-  & \texttt{gen\_mcycle\_len\_bound\_of\_sharp\_higher\_abc}, \\
-  & \texttt{collatz\_mcycle\_generic\_bounded\_of\_oai\_sharp\_higher\_abc} \\
-\texttt{FourTermExceptionCycle.lean} &
-  \texttt{oaiRadical\_nonneg}, \texttt{oaiRadical\_smul},
-  \texttt{oaiTupleHeight\_smul}, \\
-  & \texttt{genOneCircuit\_not\_mem\_diagLocus}, \\
-  & \texttt{genOneCircuitTuple\_no\_conic12}, \\
-  & \texttt{genOneCircuit\_not\_mem\_conic12Locus}, \\
-  & \texttt{fourTermEstimate\_outside\_diag\_conic12\_false\_of\_lt\_three}, \\
-  & \texttt{gen\_one\_circuit\_bound\_of\_fourTerm\_outside\_diag\_conic12\_and\_hi}, \\
-  & \texttt{gen\_one\_circuit\_bound\_of\_fourTerm\_diag\_and\_baker}, \\
-  & \texttt{steiner\_one\_circuit\_bound\_of\_fourTerm\_c4\_and\_baker} \\
-\texttt{MCycleSubsumStructure.lean} &
-  \texttt{genCollatzT\_mul\_odd}, \texttt{genCollatzT\_iter\_mul\_odd}, \\
-  & \texttt{genMCycle\_gcd\_dvd\_all}, \texttt{isGenMCycle\_div\_gcd}, \\
-  & \texttt{genMCycleTuple\_gcd\_eq\_one\_of\_coprime}, \\
-  & \texttt{genOneCircuitTuple\_gcd\_eq\_one\_of\_coprime}, \\
-  & \texttt{genMCycleTuple\_no\_two\_term\_subsum}, \\
-  & \texttt{genMCycleTuple\_x\_block\_ne\_zero}, \\
-  & \texttt{genMCycleTuple\_v2\_exact},
-    \texttt{genMCycleV2\_eq\_zero\_iff}, \\
-  & \texttt{genMCycleV2\_eq\_imp\_one\_two}, \\
-  & \texttt{genMCycleTuple\_no\_proper\_vanishing\_subsum}, \\
-  & \texttt{genOneCircuitTuple\_no\_proper\_vanishing\_subsum}, \\
-  & \texttt{genMCycle\_height\_lb\_primitive}, \\
-  & \texttt{gen\_mcycle\_len\_bound\_primitive\_of\_sharp\_higher\_abc}, \\
-  & \texttt{gen\_one\_circuit\_bound\_primitive\_of\_fourTerm\_outside\_diag\_conic12\_and\_hi} \\
+$3x+1$ & $5\times 10^9$ & 0.493 & 0 & $(1,1)$ \\
+$3x+5$ & $5\times 10^9$ & 0.449 & 0 & $(1,1),\ (1,5),\ (1,19),\ (2,23)$ \\
+$5x+1$ & $5\times 10^9$ & 0.556 & 0 & $(1,1),\ (1,13),\ (2,17)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean 4 Formalization Cross-Reference}
+\label{sec:lean}
+
+{\raggedright
+All $15$ modules in Table~\ref{tab:lean} compile cleanly under Lean~v4.36.0~\cite{Lean4}
+and Mathlib~v4.36.0 (full repository \texttt{CollatzLab} build: $8{,}318$ jobs;
+$188$ public theorems and lemmas across $4$ core Route~A modules [$84$] and
+$11$ \texttt{ConditionalABC/} modules [$104$]; $0$ errors, $0$ warnings, $0$
+\texttt{sorry}, $0$ \texttt{native\_decide}). Every exported theorem passes
+\texttt{\#print axioms} depending only on subsets of
+[\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].\par}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{All $15$ Lean~4 modules in \texttt{CollatzLab/} (Lean v4.36.0,
+Mathlib v4.36.0; $188/188$ standard-axiom theorems).}
+\label{tab:lean}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Thms & Primary Role \\
+\midrule
+\texttt{GenCollatzCycle.lean} & 26 & $3x+d$ cycle equation, $5$-step bound, tuple $\gcd$ \\
+\texttt{EffectiveABCCycle.lean} & 20 & Family~383 $3x+d$ bounds, vacuity control \\
+\texttt{FourTermExceptionCycle.lean} & 18 & $\mathcal{L}_1,\mathcal{L}_2$ avoidance, cubic counterexample ($c<3$) \\
+\texttt{MCycleSubsumStructure.lean} & 20 & Primitive reduction, all-$m$ $v_2$ subsum exclusion \\
+\midrule
+\texttt{ConditionalABC/Interfaces/Family383.lean} & 5 & Verbatim Family~383 pure-\texttt{Prop} interfaces \\
+\texttt{ConditionalABC/Core/CycleEquation.lean} & 23 & $(q-2)$ invariant, $u$-reduction, \texttt{qxMCycleTuple} \\
+\texttt{ConditionalABC/Core/RadicalBound.lean} & 11 & Radical UB, $(q-2)$-free height lower bound \\
+\texttt{ConditionalABC/Core/BakerInterface.lean} & 4 & Baker interface \& valley height bounds \\
+\texttt{ConditionalABC/Certs/LowRangeElim.lean} & 8 & Pure \texttt{by decide} first-return $x$-range certs \\
+\texttt{ConditionalABC/Certs/CongruenceSieve.lean} & 14 & Zero-gap $u$-red $n$-range certs \& mod-$256$ sieve \\
+\texttt{ConditionalABC/Theorems/OneCycle.lean} & 5 & Universal $\delta=1/q$ $1$-circuit bounds \& vacuity \\
+\texttt{ConditionalABC/Theorems/GenQxPlusD.lean} & 7 & $5x+1$, $7x+1$, $3x+5$ bounds \& anchors \\
+\texttt{ConditionalABC/Theorems/MCycle.lean} & 12 & Fixed-$m$ bounds, all-$m$ $v_2$, $m=2$ dichotomy \\
+\texttt{ConditionalABC/Theorems/CombinedBound.lean} & 7 & Dual-layer splits \& zero-gap classifications \\
+\texttt{ConditionalABC/Plugs/UnconditionalBridge.lean} & 8 & Single-line \texttt{import} upgrade wrappers \\
+\midrule
+\textbf{Total (15 modules)} & \textbf{188} & \textbf{0 err, 0 warn, 0 \texttt{sorry}, 0 non-std axioms} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -630,15 +694,15 @@ Upstream Lean~4 reference interfaces are archived read-only from
 \texttt{openai/math} Family~383~\cite{OAI383} under
 \texttt{docs/references/openai\_math\_383/}. No custom axioms,
 \texttt{sorry}, or \texttt{native\_decide} are used anywhere in
-\texttt{CollatzLab}. All Lean~4 sources, C++17 verification suites, and
-receipts are publicly archived at
+\texttt{CollatzLab}. All Lean~4 sources, C++17 and HIP/ROCm verification
+suites, and receipts are publicly archived at
 \url{https://github.com/aaddbda/collatz-abc-cycles-lean} (release
-\texttt{v1.1.0}), Zenodo Concept DOI
-\url{https://doi.org/10.5281/zenodo.25600861} (\texttt{v1.1.0} version DOI:
-\url{https://doi.org/10.5281/zenodo.25602093}). Code is licensed under
+\texttt{v2.0.0}), Zenodo Concept DOI
+\url{https://doi.org/10.5281/zenodo.25600861} (prior \texttt{v1.1.0} version
+DOI: \url{https://doi.org/10.5281/zenodo.25602093}). Code is licensed under
 Apache~2.0 and the manuscript under CC~BY~4.0. The author received no
 external funding and declares no competing interests. AI tools assisted with
-proof exploration, Lean~4 formalization, C++17 audit scripting, and
+proof exploration, Lean~4 formalization, C++17/HIP audit scripting, and
 manuscript drafting; all mathematical statements are backed by type-checked
 Lean~4.36.0 proofs.\par}
 
@@ -680,6 +744,12 @@ M.~Laurent, M.~Mignotte, and Yu.~Nesterenko,
 \emph{Formes lin\'eaires en deux logarithmes et d\'eterminants
 d'interpolation},
 J. Number Theory \textbf{55} (1995), no.~2, 285--321.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+Automated Deduction -- CADE 28, Lecture Notes in Computer Science
+\textbf{12699}, Springer, 2021, pp.~625--635.
 
 \bibitem{OAI383}
 {\raggedright
