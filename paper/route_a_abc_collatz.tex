@@ -1,7 +1,10 @@
-\documentclass[11pt]{article}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{hyperref}
 
 \theoremstyle{plain}
@@ -21,52 +24,41 @@ via the \texttt{openai/math} Family~383 Interfaces}
 \author{Wangchaohong Ke\\
 \small East China University of Science and Technology\\
 \small \texttt{kewangchaohong@gmail.com}}
-\date{December 24, 2026}
+\date{Preprint --- December 24, 2026}
 
 \begin{document}
 \maketitle
 
-\begin{abstract}
-We formalize in Lean~4.36 (zero \texttt{sorry}, zero \texttt{native\_decide},
-zero custom axioms) a suite of explicit \emph{conditional reductions} from
-the public Diophantine interfaces of \texttt{openai/math} Family~383
-(\texttt{EffectiveABC}, \texttt{SharpHigherABC}, and
+\begin{abstract}\raggedright
+We formalize in Lean~4.36 (84 theorems, zero \texttt{sorry}, zero
+\texttt{native\_decide}, standard axioms only) explicit \emph{conditional
+reductions} from the public Diophantine interfaces of \texttt{openai/math}
+Family~383 (\texttt{EffectiveABC}, \texttt{SharpHigherABC}, and
 \texttt{MinimalFourTermException}) to finiteness and explicit length bounds
-for cycles of the generalized compressed Collatz maps
-$T_d(n) = n/2$ ($n$ even), $(3n+d)/2$ ($n$ odd), with odd $d \ge 1$.
-For $1$-circuits, a $2$-adic $q$-reduction yields an exception-free and
-Baker-free bound from ordinary three-term effective $abc$, contrasted against
-a formalized negative control showing why na\"ive three-term $abc$ is vacuous.
-In the four-term affine model ($m=1$), we prove unconditionally that every
-generalized $3x+d$ $1$-circuit avoids both the $3$ degree-$1$ vanishing-subsum
-lines and all $12$ degree-$2$ Browkin--Brzezi\'nski/Vojta conics
-$a_k^2 = 4a_ia_j$. We also formalize a cubic rational counterexample showing
-that for every $c < 3$, the four-term radical bound outside only
-$\mathcal{L}_1 \cup \mathcal{L}_2$ is strictly false over $\mathbb{Q}$, so
-Baker-free bounds for $1 < c < 2$ explicitly avoid a residual higher-degree
-exceptional set $\mathcal{E}_{\mathrm{hi}}$, while Baker-combined bounds for
-$c > 3$ (including the Brownawell--Masser regime $c=4$) require no extra
-generic-position assumption beyond $\mathcal{L}_1$. For general $m$-cycles, we derive the exact $(2m+2)$-term
-$\{2,3\}$-unit zero-sum identity, prove generic-position finiteness outside
-the existential exceptional hypersurface $P(a)=0$, establish primitive cycle
-reduction $(d,x) \mapsto (d/g, x/g)$ with $g = \gcd(x_0, d)$ achieving exact
-tuple $\gcd = 1$ (sharpening both the $1$-circuit and $m$-cycle conditional
-bounds by a full $\log d$), and prove unconditionally for all $m \ge 1$ that
-the $(2m+2)$-term tuple admits \emph{no} vanishing proper subsum of any
-cardinality ($1 \le |S| \le 2m+1$), via an exact $2$-adic valuation profile
-whose only collision is at $\{1,2\}$ (yielding all $14$ proper subsets of
-$1$-circuits as an immediate corollary).
-We also include a cumulative $3\times 10^8$-odd-sample C++17 numerical audit
-and assess the fundamental obstructions separating fixed-$m$ cycle bounds
-from unbounded-$m$ cycles and divergent orbits.
-
-\textbf{Academic boundary statement.} As of December~24, 2026, the Lean~4
-formalization of \texttt{openai/math} Family~383 has been independently
-compiled with zero \texttt{sorry}, but full traditional human peer review is
-still pending. Every conditional theorem in this paper takes the upstream
-statement as an explicit pure-\texttt{Prop} hypothesis parameter; we make no
-unconditional claim regarding the $abc$ conjecture or the Collatz conjecture.
+for cycles of the generalized compressed Collatz maps $T_d(n)=n/2$ ($n$ even)
+and $(3n+d)/2$ ($n$ odd), for odd $d \ge 1$.
+For $1$-circuits, a $2$-adic $q$-reduction yields an exception-free,
+Baker-free bound from three-term effective $abc$, contrasted with a formalized
+vacuity control. In the four-term model ($m=1$), every $1$-circuit
+unconditionally avoids the $3$ vanishing-subsum lines $\mathcal{L}_1$ and all
+$12$ Browkin--Brzezi\'nski/Vojta conics $\mathcal{L}_2$; a cubic rational
+counterexample refutes the bound outside $\mathcal{L}_1 \cup \mathcal{L}_2$
+for every $c < 3$, so $1 < c < 2$ retains a residual set
+$\mathcal{E}_{\mathrm{hi}}$ while Baker-combined $c > 3$ needs only
+$\mathcal{L}_1$. For general $m$-cycles, we derive the exact
+$(2m+2)$-term $\{2,3\}$-unit zero-sum identity, sharpen bounds by $\log d$ via
+primitive reduction $(d,x) \mapsto (d/g, x/g)$, and prove unconditionally for
+all $m \ge 1$ that no proper subsum ($1 \le |S| \le 2m+1$) vanishes via an
+exact $2$-adic valuation profile. A $3\times 10^8$-sample C++17 audit backs
+all algebraic identities. Every conditional result assumes the upstream
+interface as an explicit \texttt{Prop} hypothesis; no unconditional claim is
+made regarding $abc$ or Collatz.
 \end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz map; $m$-cycles; $abc$
+conjecture; $S$-unit equations; Lean~4; formal verification.
+
+\noindent\textbf{MSC 2020:} 11B83, 11D75, 11J86, 68V20.
 
 \section{Introduction and Scope}
 
@@ -93,8 +85,9 @@ Classical unconditional eliminations of small cycles combine Farey-type
 bounds with lower bounds for linear forms in logarithms of $2$ and $3$ due
 to Baker~\cite{Baker1966}, Rhin~\cite{Rhin1987}, and
 Laurent--Mignotte--Nesterenko~\cite{LMN1995}. In particular,
-Brox~\cite{Brox2000} proved unconditionally via Baker's method that for each
-fixed $m \ge 1$ there are only finitely many $m$-cycles of $3x+1$, and
+Brox~\cite{Brox2000} proved unconditionally via Baker's method that for a
+fixed number of descents $\delta(\Gamma)/|\Gamma|$ (and hence for each fixed
+$m \ge 1$) there are only finitely many $m$-cycles of $3x+1$, and
 Hercher~\cite{Hercher2023} eliminated all nontrivial $m$-cycles of $3x+1$
 with $m \le 91$. Our contribution is complementary: we develop
 \emph{Baker-free} conditional reductions via the $abc$/Vojta interfaces of
@@ -112,6 +105,15 @@ pure-\texttt{Prop} parameters and verifies via \texttt{\#print axioms} that
 every exported theorem depends solely on subsets of
 [\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}].
 
+\paragraph{Academic boundary statement.}
+As of December~24, 2026, the Lean~4 formalization of \texttt{openai/math}
+Family~383 has been compiled with zero \texttt{sorry}, while full traditional
+human peer review remains pending. Every conditional theorem in this paper
+takes the upstream statement as an explicit pure-\texttt{Prop} hypothesis
+parameter; we make no unconditional claim regarding the $abc$ conjecture or
+the Collatz conjecture (unconditional forward odd and full-$\mathbb{N}$
+stopping-time density increments are~$0$).
+
 \paragraph{What this approach does \emph{not} cover.}
 \begin{enumerate}
   \item For $m \ge 2$, \texttt{sharp\_higher\_abc} asserts existence of a
@@ -124,7 +126,7 @@ every exported theorem depends solely on subsets of
     searchable; we therefore parameterize all three-term theorems by arbitrary
     $(K,\delta)$ and instantiate $K = \texttt{oaiCutoff}(1)$ only symbolically.
   \item These methods do not directly address divergent orbits or natural
-    density statements for $T_1$ (cf.~Tao~\cite{Tao2019}).
+    density statements for $T_1$ (cf.~Tao~\cite{Tao2022}).
 \end{enumerate}
 
 \section{Algebraic Identities for Generalized \texorpdfstring{$3x+d$}{3x+d} Cycles}
@@ -433,11 +435,12 @@ $\log d$ to $L\log 2 + \log x_0 \le h(a)$. Consequently:
 \section{Stage~3 Outlook: Polynomial-Coordinate Mechanisms and Obstructions}
 \label{sec:stage3-outlook}
 
+{\raggedright
 A natural question is whether the internal mechanisms of \texttt{openai/math}
-Family~383~\cite{OAI383}---specifically its Witt-vector / polynomial-coordinate
-encodings and tensor-radical ramification bounds---can be adapted directly to
-Collatz dynamics without passing through an external $abc$ hypothesis. We
-summarize the structural boundary as we currently understand it:
+Family~383~\cite{OAI383}---specifically its Witt-vector and
+polynomial-coordinate encodings and tensor-radical ramification bounds---can be
+adapted directly to Collatz dynamics without passing through an external $abc$
+hypothesis. We summarize the structural boundary as we currently understand it:\par}
 
 \begin{itemize}
   \item \textbf{Fixed-$m$ cycles fit finite-dimensional Vojta geometry.}
@@ -465,7 +468,7 @@ summarize the structural boundary as we currently understand it:
     instead, it yields an infinite sequence of non-vanishing linear forms
     $2^L x_0 - 3^K x_k$ with unbounded $x_k$. Thus Family~383's Diophantine
     machinery complements, rather than replaces, ergodic and $3$-adic
-    mixing approaches such as Tao's almost-all theorem~\cite{Tao2019}.
+    mixing approaches such as Tao's almost-all theorem~\cite{Tao2022}.
   \item \textbf{Higher-degree curves in the four-term plane ($m=1$).}
     For $1 < c \le 2$, the four-term interface
     \texttt{MinimalFourTermException} leaves finitely many
@@ -482,7 +485,7 @@ Three multi-threaded C++17 harnesses using 128-bit arithmetic
 (\texttt{\_\_uint128\_t} / \texttt{\_\_int128}) and explicit overflow guards
 were executed on $24$ threads prior to formalization (Table~\ref{tab:suites}).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Summary of Round~41--43 C++17 numerical verification suites
@@ -619,7 +622,9 @@ Module & Key Verified Theorems \\
 \end{tabular}
 \end{table}
 
-\section*{Acknowledgments and Provenance}
+\FloatBarrier
+\section*{Data and Code Availability}
+{\raggedright
 Upstream Lean~4 reference interfaces are archived read-only from
 \texttt{openai/math} Family~383~\cite{OAI383} under
 \texttt{docs/references/openai\_math\_383/}. No custom axioms,
@@ -628,9 +633,15 @@ Upstream Lean~4 reference interfaces are archived read-only from
 receipts are publicly archived at
 \url{https://github.com/aaddbda/collatz-abc-cycles-lean} (release
 \texttt{v1.1.0}), Zenodo Concept DOI
-\url{https://doi.org/10.5281/zenodo.25600861} (prior snapshot
-\texttt{v1.0.1} archived under the same concept record).
+\url{https://doi.org/10.5281/zenodo.25600861} (\texttt{v1.1.0} version DOI:
+\url{https://doi.org/10.5281/zenodo.25602093}). Code is licensed under
+Apache~2.0 and the manuscript under CC~BY~4.0. The author received no
+external funding and declares no competing interests. AI tools assisted with
+proof exploration, Lean~4 formalization, C++17 audit scripting, and
+manuscript drafting; all mathematical statements are backed by type-checked
+Lean~4.36.0 proofs.\par}
 
+\FloatBarrier
 \begin{thebibliography}{99}
 
 \bibitem{Baker1966}
@@ -671,12 +682,19 @@ J. Number Theory \textbf{55} (1995), no.~2, 285--321.
 
 \bibitem{OAI383}
 {\raggedright
-OpenAI Math Repository,
-\emph{Family~383: Diophantine problems}, comparator files
-\texttt{EffectiveABC.lean}, \texttt{SharpHigherABC.lean},
-\texttt{MinimalFourTermException.lean},
-\texttt{EffectiveVojta.lean}, and \texttt{docs/383.md},
-December 2026.\par}
+OpenAI,
+\emph{openai/math: Family~383 --- Diophantine problems},
+GitHub repository \url{https://github.com/openai/math} (commit
+\texttt{2c4c41bc28c6b9ea621a8ca587988cfff55c269c}, December~12, 2026);
+comparator files \texttt{EffectiveABC.lean}, \texttt{SharpHigherABC.lean},
+\texttt{MinimalFourTermException.lean}, \texttt{EffectiveVojta.lean}, and
+\texttt{docs/383.md}; accompanying preprints:
+\emph{The abc conjecture}
+(\url{https://github.com/openai/math/blob/2c4c41b/preprints/The-abc-conjecture-December-11-2026/paper.pdf}),
+\emph{Vojta's conjecture and strong Bombieri--Lang}
+(\url{https://github.com/openai/math/blob/2c4c41b/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}),
+and \emph{Effective Zilber--Pink for mixed Shimura varieties}
+(\url{https://github.com/openai/math/blob/2c4c41b/preprints/Effective-Zilber-Pink-for-mixed-Shimura-varieties-December-11-2026/paper.pdf}).\par}
 
 \bibitem{Rhin1987}
 G.~Rhin,
@@ -696,7 +714,7 @@ R.~P.~Steiner,
 Proceedings of the Seventh Manitoba Conference on Numerical Mathematics and
 Computing (1977), pp.~553--559.
 
-\bibitem{Tao2019}
+\bibitem{Tao2022}
 T.~Tao,
 \emph{Almost all orbits of the Collatz map attain almost bounded values},
 Forum Math. Pi \textbf{10} (2022), e12 (arXiv:1909.03562, 2019).
